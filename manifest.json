@@ -1,7 +1,7 @@
 {
-  "name": "미지의 영어",
-  "short_name": "미지의 영어",
-  "description": "셋이서 매일 스픽 + 자막 없이 영상 보기",
+  "name": "未知의 English",
+  "short_name": "未知의 English",
+  "description": "넷이서 매일 스픽 + 자막 없이 영상 보기",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

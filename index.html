@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>미지의 영어</title>
+<title>未知의 English</title>
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=1">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=1">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
@@ -12,10 +12,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="미지의 영어">
+<meta name="apple-mobile-web-app-title" content="未知의 English">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
-/* 흑백 + 포인트 색 하나. 색은 세 사람 색만(달력 칸·막대), UI 는 검은 선과 주황 하나 */
+/* 흑백 + 포인트 색 하나. 색은 멤버 색만(달력 칸·막대), UI 는 검은 선과 주황 하나 */
 :root{
   --ink:#000; --sub:#777; --dim:#b5b5b5; --soft:#f4f4f4; --bg:#fff; --pt:#ff3d00;
   --sans:Pretendard,-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
@@ -41,9 +41,10 @@ img{display:block}
 /* 캐릭터 고르기 */
 .pick{min-height:88vh;display:flex;flex-direction:column;justify-content:center;gap:28px}
 .pick p{margin:12px 0 0;color:var(--sub);font-size:15px;line-height:1.55}
-.who{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink)}
-.who button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 8px 16px;border-right:1px solid var(--ink)}
-.who button:last-child{border-right:0}
+.who{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--ink)}
+.who button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 8px 16px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.who button:nth-child(2n){border-right:0}
+.who button:nth-last-child(-n+2):nth-child(odd),.who button:nth-last-child(-n+2):nth-child(odd)~button{border-bottom:0}
 .who button:active{background:var(--soft)}
 .who .pic{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .who .pic img{width:48px;height:48px}
@@ -76,7 +77,7 @@ img{display:block}
 .sec-h span{font-family:var(--mono);font-size:11px;color:var(--sub)}
 .note{font-size:13px;color:var(--sub);background:var(--soft);padding:14px;text-align:center}
 
-/* 달력: 원래 타일 모양(둥근 네모, 세 사람 몫으로 나눠 칠함) */
+/* 달력: 원래 타일 모양(둥근 네모, 멤버 몫으로 나눠 칠함) */
 .nav{display:flex;gap:6px}
 .nav button{width:26px;height:26px;border:1px solid var(--ink);font-size:14px;display:flex;align-items:center;justify-content:center}
 .nav button:disabled{visibility:hidden}
@@ -100,10 +101,11 @@ img{display:block}
 .legend span{display:flex;align-items:center;gap:4px}
 .legend i{width:8px;height:8px;border-radius:50%;display:block}
 
-/* 오늘: 세 사람 현황 + 체크박스 */
-.faces{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);margin-bottom:10px}
-.face{display:flex;align-items:center;gap:8px;padding:10px 8px;border-right:1px solid var(--ink);text-align:left;min-width:0}
-.face:last-child{border-right:0}
+/* 오늘: 모두의 현황(두 칸씩) + 체크박스 */
+.faces{display:grid;grid-template-columns:repeat(2,1fr);border:1px solid var(--ink);margin-bottom:10px}
+.face{display:flex;align-items:center;gap:8px;padding:10px 12px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);text-align:left;min-width:0}
+.face:nth-child(2n){border-right:0}
+.face:nth-last-child(-n+2):nth-child(odd),.face:nth-last-child(-n+2):nth-child(odd)~.face{border-bottom:0}
 .face .av{width:32px;height:32px}
 .face .av img{width:22px;height:22px}
 .face .nm{display:flex;flex-direction:column;font-size:13px;font-weight:600;line-height:1.2;min-width:0}
@@ -247,12 +249,14 @@ try{ if(SB_URL && SB_KEY && window.supabase) sb = window.supabase.createClient(S
 /* 스터디 시작일 — 이 날 전은 달력에서 비활성 */
 var START = '2026-11-16';
 
-/* 우리 셋. id 는 DB eng_member.phone4 칸에 들어가는 고정값(4자리 형식 유지)
-   emoji 는 assets/emoji/ 안 파일 이름. color 는 달력 물감 색 */
+/* 우리 멤버. id 는 DB eng_member.phone4 칸에 들어가는 고정값(4자리 형식 유지)
+   emoji 는 assets/emoji/ 안 파일 이름. color 는 달력 물감 색
+   from 은 합류한 날 — 그 전 날짜·주에는 이 사람을 세지 않음(지난 기록·연속 일수가 안 깨지게) */
 var PEOPLE = [
   {phone4:'0001', name:'Simon', color:'#5b9cf5', emoji:'robot',    ch:'🤖'},
   {phone4:'0002', name:'MiMi',  color:'#ff7fa0', emoji:'whale',    ch:'🐳'},
-  {phone4:'0003', name:'Jamie', color:'#ffc23d', emoji:'hedgehog', ch:'🦔'}
+  {phone4:'0003', name:'Jamie', color:'#ffc23d', emoji:'hedgehog', ch:'🦔'},
+  {phone4:'0004', name:'Yuna',  color:'#9b7bf0', emoji:'dolphin',  ch:'🐬', from:'2026-12-01'}
 ];
 var PASS_PER_WEEK = 1;   /* 사람마다 한 주(월~일)에 쓸 수 있는 패스권 수 */
 var SITE = location.origin + location.pathname;
@@ -366,26 +370,26 @@ function tint(hex){ return hex + '26'; }   // 15% 정도 옅은 배경
 function av(m){ return '<span class="av" style="background:'+tint(m.color)+'">'+emo(m.emoji, m.name)+'</span>'; }
 var CHECK_SVG = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 
-/* ── 로고: 말풍선 + 미지의 영어 ── */
+/* ── 로고: 말풍선 + 未知의 English ── */
 function logoHtml(size){
   return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 64 64" aria-hidden="true">'
     + '<path d="M8 6h48v44H30l-12 9v-9H8z" fill="#000"/>'
     + '<text x="32" y="36" text-anchor="middle" font-family="Pretendard,sans-serif" font-weight="800" font-size="22" fill="#fff">Aa</text></svg>'
-    + '<span class="w">미지의 <em>영어</em></span>';
+    + '<span class="w">未知의 <em>English</em></span>';
 }
 
-/* ── 달력 타일(원래 모양): 칸을 세 사람 몫으로 나눠, 끝낸 사람은 자기 색 / 안 했으면 회색.
-   패스권 쓴 사람은 옅은 자기 색(완료로 침). 셋 다 끝내면 세 색이 부드럽게 섞인 그라데이션 + ✓ ── */
+/* ── 달력 타일(원래 모양): 칸을 그날 멤버 몫으로 나눠, 끝낸 사람은 자기 색 / 안 했으면 회색.
+   패스권 쓴 사람은 옅은 자기 색(완료로 침). 다 끝내면 모두의 색이 부드럽게 섞인 그라데이션 + ✓ ── */
 var TILE_CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.5l3 3 6-7"/></svg>';
 var GRAY = '#e9e9e7';
 function tileHtml(s){
-  var n = S.members.length, pop = S.bloom && S.bloom.day === s ? ' pop' : '';
+  var ms = membersOn(s), n = ms.length, pop = S.bloom && S.bloom.day === s ? ' pop' : '';
   if(allDone(s)){
     return '<span class="tile full'+pop+'" style="background:linear-gradient(135deg,'
-      + S.members.map(function(m){ return chk(s, m.phone4).pass ? m.color + 'aa' : m.color; }).join(',')+')">'+TILE_CHECK+'</span>';
+      + ms.map(function(m){ return chk(s, m.phone4).pass ? m.color + 'aa' : m.color; }).join(',')+')">'+TILE_CHECK+'</span>';
   }
   var any = false, stops = [];
-  S.members.forEach(function(m, i){
+  ms.forEach(function(m, i){
     var c = chk(s, m.phone4), k = c.pass || c.speak;
     if(k) any = true;
     var col = c.pass ? m.color + 'aa' : k ? m.color : GRAY;
@@ -442,7 +446,11 @@ function newCheers(){
   return S.cheers.filter(function(c){ return c.kind !== 'poke' && c.day === t && c.to_phone4 === S.me.phone4 && (c.created_at || '') > seen; })
     .sort(function(a, b){ return (a.created_at || '') < (b.created_at || '') ? -1 : 1; });
 }
-function allDone(day){ return S.members.every(function(m){ return personDone(day, m.phone4); }); }
+/* 그날 함께하던 사람들(합류일 from 이전이면 빠짐) · 그 주(월~일) 안에 합류했으면 그 주 영상부터 */
+function membersOn(day){ return S.members.filter(function(m){ return !m.from || m.from <= day; }); }
+function membersWk(ws){ return membersOn(addDays(weekStart(ws), 6)); }
+function allWord(day){ var n = membersOn(day).length; return (['', '', '둘', '셋', '넷', '다섯', '여섯'][n] || '모두')+' 다'; }
+function allDone(day){ return membersOn(day).every(function(m){ return personDone(day, m.phone4); }); }
 
 /* ── 데이터 로드 ── */
 async function loadAll(){
@@ -478,6 +486,8 @@ async function pick(id){
 }
 async function enter(m){
   S.me = m;
+  /* 새 멤버가 아직 한 번도 안 들어왔어도 리액션을 보낼 수 있게, 모두의 멤버 행을 미리 만들어 둠 */
+  PEOPLE.forEach(function(x){ if(x !== m) DB.ensureMember(x).catch(function(){}); });
   try{ localStorage.setItem('eng:me', m.phone4); }catch(e){}
   var n = new Date(); S.view = {y:n.getFullYear(), m:n.getMonth()};
   show('v-main');
@@ -503,7 +513,7 @@ function render(){
   renderHello(); renderCal(); renderToday(); renderVideo();
   if(S.sheet) renderSheet();
 }
-/* 셋 다 한 날이 며칠째 이어지는지(오늘 아직이면 어제까지) */
+/* 다 같이 한 날이 며칠째 이어지는지(오늘 아직이면 어제까지) */
 function streakDays(){
   var d = today(), n = 0;
   if(!allDone(d)) d = addDays(d, -1);
@@ -542,8 +552,9 @@ function renderCal(){
   }
   $('grid').innerHTML = h;
   S.bloom = null;
-  $('cal-foot').innerHTML = '<span>셋 다 한 날 <b>'+fullDays+'일</b></span>'
-    + '<span class="legend">'+S.members.map(function(mm){ return '<span><i style="background:'+mm.color+'"></i>'+esc(mm.name)+'</span>'; }).join('')+'</span>';
+  var mEnd = ymd(new Date(y, m, last)); if(mEnd > t) mEnd = t;
+  $('cal-foot').innerHTML = '<span>'+allWord(mEnd)+' 한 날 <b>'+fullDays+'일</b></span>'
+    + '<span class="legend">'+membersOn(mEnd).map(function(mm){ return '<span><i style="background:'+mm.color+'"></i>'+esc(mm.name)+'</span>'; }).join('')+'</span>';
   var now = new Date(), st = parse(START);
   $('next').disabled = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
   $('prev').disabled = y < st.getFullYear() || (y === st.getFullYear() && m <= st.getMonth());
@@ -551,24 +562,24 @@ function renderCal(){
 function stWord(c){ return c.pass ? '패스' : c.speak ? '끝' : '아직'; }
 /* 내 스픽 체크박스 줄(패스권을 쓴 날은 안내로 바뀜) */
 function myCheckHtml(s, c, on){
-  if(c.pass) return '<div class="passon">🎫 '+(s === today() ? '오늘은' : '이 날은')+' 패스권을 썼어요<small>스픽을 한 걸로 쳐 줘요 · 셋 다 연속도 안 끊겨요</small></div>';
+  if(c.pass) return '<div class="passon">🎫 '+(s === today() ? '오늘은' : '이 날은')+' 패스권을 썼어요<small>스픽을 한 걸로 쳐 줘요 · 연속도 안 끊겨요</small></div>';
   return '<button class="ckrow'+(c.speak ? ' done' : '')+'" data-t="speak" data-day="'+s+'"'+(on ? '' : ' disabled')+'>'
     + '<span class="box">'+CHECK_SVG+'</span><span>'+(s === today() ? '오늘 스픽 끝' : '스픽 끝')+'</span></button>';
 }
-/* 오늘: 세 사람 현황(누르면 리액션·독촉 창) + 내 체크박스 */
+/* 오늘: 모두의 현황(누르면 리액션·독촉 창) + 내 체크박스 */
 function renderToday(){
   var t = today(), on = active(t), me = S.me.phone4, c = chk(t, me);
-  var cnt = S.members.filter(function(mm){ return personDone(t, mm.phone4); }).length;
-  $('todo').innerHTML = '<div class="sec-h"><b>Today</b><span>'+cnt+' / '+S.members.length+'</span></div>'
+  var ms = membersOn(t), cnt = ms.filter(function(mm){ return personDone(t, mm.phone4); }).length;
+  $('todo').innerHTML = '<div class="sec-h"><b>Today</b><span>'+cnt+' / '+ms.length+'</span></div>'
     + (on ? '' : '<div class="note" style="margin-bottom:10px">'+START.slice(5).replace('-', '월 ').replace(/^0/, '')+'일부터 시작해요</div>')
-    + '<div class="faces">'+S.members.map(function(mm){
+    + '<div class="faces">'+ms.map(function(mm){
         var cc = chk(t, mm.phone4), done = cc.pass || cc.speak;
         return '<button class="face'+(done ? ' on' : '')+'" data-d="'+t+'"'+(on ? '' : ' disabled')+'>'+av(mm)
           + '<span class="nm">'+esc(mm.name)+'<small>'+stWord(cc)+'</small></span></button>';
       }).join('')+'</div>'
     + myCheckHtml(t, c, on)
     + '<div class="under"><span>'+(!on ? '' : c.speak ? '다시 누르면 취소' : '얼굴을 누르면 리액션 · 독촉')+'</span>'+passHtml(t, c, on)+'</div>'
-    + (on && allDone(t) ? '<div class="allclear">오늘 셋 다 해냈어요</div>' : '');
+    + (on && allDone(t) ? '<div class="allclear">오늘 '+allWord(t)+' 해냈어요</div>' : '');
 }
 function passHtml(s, c, on){
   if(!on) return '';
@@ -606,9 +617,9 @@ function renderSheet(){ if(S.sheet.mode === 'day') renderDaySheet(); else render
 function renderDaySheet(){
   var s = S.sheet.day, isToday = s === today(), on = active(s), me = S.me.phone4, c = chk(s, me), n = dayNo(s);
   killPlayer();
-  $('sheet-p').innerHTML = '<div class="sheet-h"><b>'+(isToday ? '오늘' : label(s))+'<small>Day '+String(n).padStart(2, '0')+(allDone(s) ? ' · 셋 다 ✓' : '')+'</small></b>'
+  $('sheet-p').innerHTML = '<div class="sheet-h"><b>'+(isToday ? '오늘' : label(s))+'<small>Day '+String(n).padStart(2, '0')+(allDone(s) ? ' · '+allWord(s)+' ✓' : '')+'</small></b>'
     + '<button class="sheet-x" id="sheet-x" aria-label="닫기">✕</button></div>'
-    + S.members.map(function(mm){
+    + membersOn(s).map(function(mm){
         var cc = chk(s, mm.phone4), done = cc.pass || cc.speak, mine = mm.phone4 === me;
         return '<div class="prow'+(done ? '' : ' off')+'"><span class="who2">'+av(mm)+'<span>'+esc(mm.name)+(mine ? '<small>나</small>' : '')+'</span></span>'
           + '<span class="st'+(done ? ' on' : '')+'">'+stWord(cc)+'</span>'
@@ -635,7 +646,7 @@ function withYT(f){
   }
 }
 function captionsOff(p){ try{ p.unloadModule('captions'); p.unloadModule('cc'); }catch(e){} }
-/* 영상: 대시보드에는 한 줄(막대 = 3편 × 세 사람). 누르면 창에서 바로 체크·재생, 지난 주는 한 줄씩 접힘 */
+/* 영상: 대시보드에는 한 줄(막대 = 3편 × 멤버). 누르면 창에서 바로 체크·재생, 지난 주는 한 줄씩 접힘 */
 function videoWeeks(){
   var out = [], first = weekStart(START);
   for(var ws = weekStart(today()); ws >= first; ws = addDays(ws, -7)){
@@ -644,14 +655,14 @@ function videoWeeks(){
   return out;
 }
 function weekRange(ws){ return md(ws)+'~'+parse(addDays(ws, 6)).getDate(); }
-function weekTotal(ws, list){ return S.members.reduce(function(a, m){ return a + list.filter(function(v){ return watched(ws, m.phone4, v.vid); }).length; }, 0); }
+function weekTotal(ws, list){ return membersWk(ws).reduce(function(a, m){ return a + list.filter(function(v){ return watched(ws, m.phone4, v.vid); }).length; }, 0); }
 function renderVideo(){
   var ws = weekStart(today()), list = weekVids(ws), weeks = videoWeeks();
   if(!weeks.length){ $('video').innerHTML = ''; return; }
   $('video').innerHTML = '<button class="vchip" id="vopen"><span>'+(list.length ? '이번 주 영상' : '영상 기록')+'</span>'
     + (list.length ? '<small>'+watchedCount(ws, S.me.phone4)+' / '+list.length+'</small>'
       + '<span class="bars">'+list.map(function(v){
-          return '<span>'+S.members.map(function(m){ return '<i'+(watched(ws, m.phone4, v.vid) ? ' style="background:'+m.color+'"' : '')+'></i>'; }).join('')+'</span>';
+          return '<span>'+membersWk(ws).map(function(m){ return '<i'+(watched(ws, m.phone4, v.vid) ? ' style="background:'+m.color+'"' : '')+'></i>'; }).join('')+'</span>';
         }).join('')+'</span>' : '<span class="bars"></span>')
     + '<span class="go">›</span></button>';
 }
@@ -660,7 +671,7 @@ function vrows(ws, list){
   return list.map(function(v, i){
     return '<div class="vitem"><button class="vth'+(cur && cur.ws === ws && cur.vid === v.vid ? ' cur' : '')+'" data-play="'+v.vid+'" data-wk="'+ws+'" aria-label="'+(i + 1)+'번 영상 재생">'
       + '<img src="'+thumb(v.vid)+'" alt="" loading="lazy"><span>'+(i + 1)+'</span></button>'
-      + '<div class="tx"><b>'+esc(v.title)+'</b><div class="when">'+S.members.map(function(m){
+      + '<div class="tx"><b>'+esc(v.title)+'</b><div class="when">'+membersWk(ws).map(function(m){
           var d = watchedOn(ws, m.phone4, v.vid), w = watched(ws, m.phone4, v.vid);
           return '<span'+(w ? '' : ' class="no"')+'>'+emo(m.emoji, m.name)+(w ? (d ? md(d) : '✓') : '아직')+'</span>';
         }).join('')+'</div></div>'
@@ -695,9 +706,9 @@ function renderVideoSheet(){
     + (list.length ? '<div class="under"><span>썸네일 = 재생 · 오른쪽 네모 = 봤어요</span><button class="share" id="share-video">💬 영상 공유</button></div>' : '')
     + (past.length ? '<div class="pastt">지난 영상</div>' : '')
     + past.map(function(w){
-        var tot = weekTotal(w.ws, w.list), max = w.list.length * S.members.length, open = !!o.open[w.ws];
+        var tot = weekTotal(w.ws, w.list), max = w.list.length * membersWk(w.ws).length, open = !!o.open[w.ws];
         return '<button class="wkrow" data-wkopen="'+w.ws+'">'+(open ? '▾' : '▸')+' '+weekRange(w.ws)+' <small>'+esc(w.list[0].by)+'</small>'
-          + '<span class="r'+(tot >= max ? ' all' : '')+'">'+(tot >= max ? '셋 다 ✓' : tot+' / '+max)+'</span></button>'
+          + '<span class="r'+(tot >= max ? ' all' : '')+'">'+(tot >= max ? allWord(addDays(w.ws, 6))+' ✓' : tot+' / '+max)+'</span></button>'
           + (open ? vrows(w.ws, w.list) : '');
       }).join('');
 }
@@ -733,7 +744,7 @@ async function toggle(key, day){
   catch(e){
     c[key] = !c[key]; S.checks[s][p] = c; renderChecks(); toast('저장이 안 됐어요. 다시 눌러 주세요'); return;
   }
-  if(!before && allDone(s)) celebrate();
+  if(!before && allDone(s)) celebrate(s);
   else if(personDone(s, p) && c[key]) toast(s === today() ? '오늘 내 몫 끝! 🎉' : '체크했어요');
 }
 async function togglePass(day){
@@ -747,7 +758,7 @@ async function togglePass(day){
   renderChecks();
   try{ await DB.saveCheck({day:s, phone4:p, speak:c.speak, video:c.video, pass:c.pass}); }
   catch(e){ c.pass = !c.pass; S.checks[s][p] = c; renderChecks(); toast('저장이 안 됐어요. 다시 눌러 주세요'); return; }
-  if(!before && allDone(s)) celebrate();
+  if(!before && allDone(s)) celebrate(s);
   else toast(c.pass ? '패스권 사용! 내일 다시 달려요 🎫' : '패스를 취소했어요');
 }
 /* 리액션: 누르면 보내고, 다시 누르면 취소 */
@@ -791,12 +802,12 @@ function copyText(text){
 }
 function statusText(day){
   var s = day || today(), n = dayNo(s), vt = weekVids(s).length;
-  var lines = ['[미지의 영어] Day '+n+' · '+label(s)];
-  S.members.forEach(function(m){
+  var lines = ['[未知의 English] Day '+n+' · '+label(s)];
+  membersOn(s).forEach(function(m){
     var c = chk(s, m.phone4);
     lines.push(m.ch+' '+m.name+'  '+(c.pass ? '🎫 패스' : (c.speak ? '✅' : '⬜')+'스픽')+'  🎬 '+watchedCount(s, m.phone4)+'/'+vt);
   });
-  if(allDone(s)) lines.push(s === today() ? '🎉 오늘 셋 다 해냈어요!' : '🎉 셋 다 해냈어요!');
+  if(allDone(s)) lines.push(s === today() ? '🎉 오늘 '+allWord(s)+' 해냈어요!' : '🎉 '+allWord(s)+' 해냈어요!');
   lines.push('', '👉 '+SITE);
   return lines.join('\n');
 }
@@ -809,19 +820,19 @@ function pokeText(to){
     .filter(function(x, i){ return i !== 1 || x; }).join('\n');
 }
 function videoText(){
-  var list = weekVids(today()), lines = ['[미지의 영어] 이번 주 영상 '+list.length+'편 🎬 (자막 없이!)', ''];
+  var list = weekVids(today()), lines = ['[未知의 English] 이번 주 영상 '+list.length+'편 🎬 (자막 없이!)', ''];
   list.forEach(function(v, i){ lines.push((i + 1)+'. '+v.title, 'https://youtu.be/'+v.vid); });
   lines.push('', '보고 체크하기 👉 '+SITE);
   return lines.join('\n');
 }
 
-function celebrate(){
+function celebrate(day){
   var b = $('burst'), em = ['🎉','✨','🧡','⭐','💙','💛'], h = '';
   for(var i = 0; i < 28; i++){
     h += '<i style="left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*.6)+'s">'+em[i % em.length]+'</i>';
   }
   b.innerHTML = h; setTimeout(function(){ b.innerHTML = ''; }, 3200);
-  toast('셋 다 해냈어요! 🎉');
+  toast(allWord(day || today())+' 해냈어요! 🎉');
 }
 
 /* ── 이벤트 ── */
