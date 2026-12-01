@@ -64,7 +64,8 @@ img{display:block}
 .hd .hi{font-size:22px;font-weight:700;letter-spacing:-.03em;margin-top:6px;line-height:1.25}
 .streak{text-align:right;flex:none}
 .streak b{display:block;font-size:52px;font-weight:800;line-height:.9;letter-spacing:-.04em}
-.streak small{font-family:var(--mono);font-size:11px;color:var(--sub)}
+.streak small{font-family:var(--mono);font-size:11px;color:var(--sub);display:block;margin-top:4px}
+.streak small.team{color:var(--dim);margin-top:2px}
 .inbox{border:1px solid var(--ink);padding:12px 14px;display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
 .inbox div{font-size:14px;display:flex;align-items:center;gap:8px}
 .inbox div img{width:20px;height:20px}
@@ -525,11 +526,18 @@ function streakDays(){
   while(d >= START && allDone(d)){ n++; d = addDays(d, -1); }
   return n;
 }
+/* 내가 며칠째 이어서 했는지(패스권 포함, 오늘 아직이면 어제까지). 합류일 전은 세지 않음 */
+function myStreak(){
+  var p = S.me.phone4, lo = S.me.from && S.me.from > START ? S.me.from : START, d = today(), n = 0;
+  if(!personDone(d, p)) d = addDays(d, -1);
+  while(d >= lo && personDone(d, p)){ n++; d = addDays(d, -1); }
+  return n;
+}
 function renderHello(){
   var d = new Date(), t = today(), n = dayNo(t);
   $('hello').innerHTML = '<div class="hd"><div><div class="cap">'+(n >= 1 ? 'Day '+String(n).padStart(2, '0') : 'D-'+(1 - n))+' — '+label(t)+'</div>'
     + '<div class="hi">'+esc(S.me.name)+',<br>오늘도 한 칸 칠해요</div></div>'
-    + '<div class="streak"><b>'+streakDays()+'</b><small>일 연속</small></div></div>'
+    + '<div class="streak"><b>'+myStreak()+'</b><small>일 연속</small><small class="team">팀 '+streakDays()+'일 연속</small></div></div>'
     + inboxHtml();
 }
 function inboxHtml(){
