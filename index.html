@@ -45,8 +45,8 @@ img{display:block}
 .who button{display:flex;flex-direction:column;align-items:center;gap:10px;padding:22px 8px 16px;border-right:1px solid var(--ink);border-bottom:1px solid var(--ink)}
 .who button:nth-child(2n){border-right:0}
 .who button:nth-last-child(-n+2):nth-child(odd),.who button:nth-last-child(-n+2):nth-child(odd)~button{border-bottom:0}
-.who button:active{background:var(--soft)}
-.who .pic{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.who button:active{filter:brightness(.94)}
+.who .pic{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#ffffffcc}
 .who .pic img{width:48px;height:48px}
 .who b{font-size:15px;font-weight:600}
 .err{color:var(--pt);font-size:14px;min-height:20px}
@@ -397,6 +397,11 @@ function tileHtml(s){
     stops.push(col+' '+a+'%', col+' '+b+'%');
   });
   if(!any) return '<span class="tile"></span>';
+  /* 넷이면 캐릭터 고르기 배치처럼 2×2(왼쪽 위 → 오른쪽 위 → 왼쪽 아래 → 오른쪽 아래)로 칠함 */
+  if(n === 4){
+    var q = ms.map(function(m){ var c = chk(s, m.phone4); return c.pass ? m.color + 'aa' : c.speak ? m.color : GRAY; });
+    return '<span class="tile'+pop+'" style="background:conic-gradient('+q[1]+' 0 25%,'+q[3]+' 25% 50%,'+q[2]+' 50% 75%,'+q[0]+' 75% 100%)"></span>';
+  }
   return '<span class="tile'+pop+'" style="background:linear-gradient(135deg,'+stops.join(',')+')"></span>';
 }
 
@@ -474,7 +479,7 @@ async function loadAll(){
 /* ── 캐릭터 고르기 ── */
 function renderWho(){
   $('who').innerHTML = PEOPLE.map(function(m){
-    return '<button data-who="'+m.phone4+'"><span class="pic" style="background:'+tint(m.color)+'">'+emo(m.emoji, m.name)+'</span><b>'+esc(m.name)+'</b></button>';
+    return '<button data-who="'+m.phone4+'" style="background:'+m.color+'55"><span class="pic">'+emo(m.emoji, m.name)+'</span><b>'+esc(m.name)+'</b></button>';
   }).join('');
 }
 async function pick(id){
