@@ -17,5 +17,5 @@
 영상을 바꾸려면 `VIDEO_SETS` 에 `{from:'그 주 월요일', list:[...]}` 묶음을 추가.
 
 **자동:** 매주 월요일 0시 5분(한국 시간)에 GitHub Actions(`.github/workflows/weekly-videos.yml`)가
-`scripts/weekly_videos.py` 를 돌려 TED-Ed ↔ BBC(6 Minute English · Real Easy English)를 번갈아 최신 3편을 넣는다.
+`scripts/weekly_videos.py` 를 돌려 TED-Ed ↔ BBC(6 Minute English · Real Easy English)를 번갈아, 지난번 이후 새로 올라온 영상을 최대 3편(모자라면 있는 만큼) 넣는다.
 그 주 묶음을 미리 손으로 넣어두면 자동은 건너뛴다. 실패하면 GitHub가 저장소 주인에게 메일을 보낸다.

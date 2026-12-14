@@ -1,10 +1,12 @@
-"""이번 주 영상 3편을 index.html 의 VIDEO_SETS 에 자동으로 추가한다.
+"""이번 주 영상(최대 3편)을 index.html 의 VIDEO_SETS 에 자동으로 추가한다.
 
 규칙
 - 주(월~일)마다 TED-Ed 와 BBC Learning English 를 번갈아 쓴다 (지난 묶음의 반대쪽).
-- TED-Ed: 채널 최신 업로드 중 아직 안 쓴 3편.
-- BBC: 6 Minute English · Real Easy English 재생목록을 합쳐 최신 업로드 중 아직 안 쓴 3편.
-- #shorts 는 뺀다. 3편은 올라온 순서(오래된 것 먼저)로 넣는다.
+- TED-Ed: 채널 업로드 / BBC: 6 Minute English · Real Easy English 재생목록을 합친 것.
+- '새 영상'만 쓴다 = 그 채널에서 지금까지 쓴 영상 중 가장 늦게 올라온 것보다 뒤에 올라온 영상.
+  새 영상이 3편 넘으면 최신 3편, 모자라면 있는 만큼만(1~2편) 넣는다. 예전 영상으로 채우지 않는다.
+- 새 영상이 하나도 없으면 아무것도 넣지 않고 실패로 끝난다 (GitHub가 저장소 주인에게 메일).
+- #shorts 는 뺀다. 올라온 순서(오래된 것 먼저)로 넣는다.
 - 지금까지 쓴 영상과 영상 번호나 제목이 같으면 뺀다 (다시 올린 영상도 걸러짐).
 - 그 주 묶음이 이미 있으면 아무것도 하지 않는다.
 
@@ -81,6 +83,9 @@ def norm(t):
 def pick(kind, used, used_titles):
     items = [it for q in FEEDS[kind] for it in fetch_feed(q)]
     items.sort(key=lambda x: x['published'], reverse=True)
+    # 지금까지 쓴 영상 중 가장 늦게 올라온 시각 — 이보다 뒤에 올라온 것만 '새 영상'
+    cutoff = max((it['published'] for it in items if it['vid'] in used), default='')
+    items = [it for it in items if it['published'] > cutoff]
     out, seen, titles = [], set(), set(used_titles)
     for it in items:  # 최신 순
         if it['vid'] in seen:
@@ -106,8 +111,8 @@ def pick(kind, used, used_titles):
         titles.add(norm(out[-1]['title']))
         if len(out) == 3:
             break
-    if len(out) < 3:
-        raise SystemExit('%s 에서 새 영상 3편을 못 찾음 (찾은 것 %d편)' % (kind, len(out)))
+    if not out:
+        raise SystemExit('%s 에 새 영상이 없음 (마지막으로 쓴 영상 이후 업로드 없음)' % kind)
     return sorted(out, key=lambda x: x['p'])
 
 
@@ -148,7 +153,7 @@ def main():
     html = html[:m.start(1)] + new_block + html[m.end(1):]
 
     label = 'TED-Ed' if kind == 'TED' else 'BBC Learning English'
-    msg = '이번 주 영상: %s 3편 (%d/%d 주)' % (label, monday.month, monday.day)
+    msg = '이번 주 영상: %s %d편 (%d/%d 주)' % (label, len(vids), monday.month, monday.day)
     print(msg)
     for v in vids:
         print('  %s  %s  (%s)' % (v['vid'], v['title'], v['by']))
