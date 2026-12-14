@@ -5,6 +5,7 @@
 - TED-Ed: 채널 최신 업로드 중 아직 안 쓴 3편.
 - BBC: 6 Minute English · Real Easy English 재생목록을 합쳐 최신 업로드 중 아직 안 쓴 3편.
 - #shorts 는 뺀다. 3편은 올라온 순서(오래된 것 먼저)로 넣는다.
+- 지금까지 쓴 영상과 영상 번호나 제목이 같으면 뺀다 (다시 올린 영상도 걸러짐).
 - 그 주 묶음이 이미 있으면 아무것도 하지 않는다.
 
 사용: python scripts/weekly_videos.py [--week YYYY-MM-DD] [--dry-run]
@@ -72,10 +73,15 @@ def clean_bbc(t):
     return re.sub(r'\s+', ' ', t).strip(' :-')
 
 
-def pick(kind, used):
+def norm(t):
+    # 제목 비교용: 소문자 + 글자·숫자만 (따옴표·이모지·띄어쓰기 차이 무시)
+    return re.sub(r'[^0-9a-z]', '', t.lower())
+
+
+def pick(kind, used, used_titles):
     items = [it for q in FEEDS[kind] for it in fetch_feed(q)]
     items.sort(key=lambda x: x['published'], reverse=True)
-    out, seen = [], set()
+    out, seen, titles = [], set(), set(used_titles)
     for it in items:  # 최신 순
         if it['vid'] in seen:
             continue
@@ -93,6 +99,11 @@ def pick(kind, used):
             else:
                 continue
             out.append({'vid': it['vid'], 'title': clean_bbc(t), 'by': by, 'p': it['published']})
+        # 영상 번호가 달라도 제목이 같으면(다시 올린 영상 등) 중복으로 본다
+        if norm(out[-1]['title']) in titles:
+            out.pop()
+            continue
+        titles.add(norm(out[-1]['title']))
         if len(out) == 3:
             break
     if len(out) < 3:
@@ -127,10 +138,11 @@ def main():
         print('이미 %s 주 영상이 있음 — 할 일 없음' % week)
         return
     used = set(re.findall(r"vid:'([^']+)'", block))
+    used_titles = {norm(t) for t in re.findall(r"title:'([^']*)'", block)}
     last_by = re.findall(r"by:'([^']+)'", block)[-1]
     kind = 'BBC' if 'TED' in last_by else 'TED'
 
-    vids = pick(kind, used)
+    vids = pick(kind, used, used_titles)
     lines = ',\n'.join("    {vid:'%s', title:'%s', by:'%s'}" % (v['vid'], js(v['title']), v['by']) for v in vids)
     new_block = block + ",\n  {from:'%s', list:[\n%s\n  ]}" % (week, lines)
     html = html[:m.start(1)] + new_block + html[m.end(1):]
