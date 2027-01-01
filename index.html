@@ -858,13 +858,25 @@ var PROMPTS = [
 ];
 function weekIdx(ws){ return Math.round((parse(ws) - parse(PROMPT0)) / 6048e5); }
 function prompts(ws){
-  var n = PROMPTS.length, p = PROMPTS[((weekIdx(ws) % n) + n) % n], s = ideaPlan(ws)[ws];
-  return s && s.length ? {a:ideaPrompt(s[0]), b:s[1] ? ideaPrompt(s[1]) : p.b} : p;
+  var n = PROMPTS.length, p = PROMPTS[((weekIdx(ws) % n) + n) % n], s = (ideaPlan(ws)[ws] || []).slice(), out = {};
+  ['a', 'b'].forEach(function(k){ var m = mission(ws, k); out[k] = m ? missionPrompt(m) : s.length ? ideaPrompt(s.shift()) : p[k]; });
+  return out;
+}
+/* 미리 정해 둔 미션(피클이 넣음, 방법은 agent-guide.txt): eng_log 의 idea 중 week(월요일)와 slot(a·b)이 있는 것. 제안보다 먼저 씀 */
+function mission(ws, slot){ return LOG.all('idea').find(function(x){ return x.week === ws && x.slot === slot && x.expr && x.q; }); }
+function missionPrompt(x){
+  var s = function(v){ return typeof v === 'string' ? v : ''; }, e = s(x.expr);
+  return {q:s(x.q), ko:s(x.ko), expr:e, mean:s(x.mean), ex:s(x.ex), up:Array.isArray(x.up) && x.up.length === 3 ? x.up : null, by:s(x.by), loose:true, re:ideaPrompt({text:e.replace(/~\w*/g, ' ')}).re};
+}
+/* 멤버가 올린 제안만. 미션으로 이미 쓴 제안(mission.idea)은 뺌 */
+function ideas(){
+  var l = LOG.all('idea'), used = l.map(function(x){ return x.week && x.idea; });
+  return l.filter(function(x){ return !x.week && x.text && used.indexOf(x.id) < 0; }).sort(function(a, b){ return a.at - b.at; });
 }
 /* 한 주가 시작되기 전에 올라온 제안을 먼저 온 순서로 두 개씩 그 주 미션으로 씀 → {주: [제안, 제안]} */
 function ideaPlan(to){
-  var l = LOG.all('idea').slice().sort(function(a, b){ return a.at - b.at; }), out = {};
-  for(var ws = addDays(PROMPT0, 7); ws <= to && l.length; ws = addDays(ws, 7)) out[ws] = l.filter(function(x){ return x.day < ws; }).slice(0, 2), l = l.filter(function(x){ return out[ws].indexOf(x) < 0; });
+  var l = ideas(), out = {};
+  for(var ws = addDays(PROMPT0, 7); ws <= to && l.length; ws = addDays(ws, 7)) out[ws] = l.filter(function(x){ return x.day < ws; }).slice(0, 2 - !!mission(ws, 'a') - !!mission(ws, 'b')), l = l.filter(function(x){ return out[ws].indexOf(x) < 0; });
   return out;
 }
 /* 제안은 표현만 받으므로 질문은 늘 같음. 낱말 끝이 조금 바뀐 것(calls, called)도 쓴 것으로 봄. 안 맞아도 저장은 막지 않음(loose) */
@@ -987,7 +999,7 @@ function renderDiarySheet(){
   if(now) h += '<div class="nums">'+['a', 'b'].map(function(s, i){ return '<button data-slot="'+s+'"'+(o.slot === s ? ' class="on"' : '')+' aria-label="'+(i ? '두 번째' : '첫 번째')+' 일기">'+(i + 1)+(diaryOf(ws, s, me) ? '<span class="ck">'+CHECK_SVG+'</span>' : '')+'</button>'; }).join('')+'</div>';
   h += recTag(q.by)+'<div class="q">'+esc(q.q)+'</div><div class="qko">'+esc(q.ko)+'</div>';
   h += '<div class="expr">'+(write ? '미션 표현 <i id="mok">✓</i>' : '')+'<b>'+esc(q.expr)+'</b>'+esc(q.mean)
-    + (q.ex && (o.hint || !now) ? '<div class="ex">'+esc(q.ex)+'<br>'+esc(q.up[0])+' → <strong>'+esc(q.up[1])+'</strong> '+esc(q.up[2])+'</div>' : '')
+    + (q.ex && (o.hint || !now) ? '<div class="ex">'+esc(q.ex)+(q.up ? '<br>'+esc(q.up[0])+' → <strong>'+esc(q.up[1])+'</strong> '+esc(q.up[2]) : '')+'</div>' : '')
     + (now && q.ex ? '<div><button class="more" id="hint">'+(o.hint ? '접기' : '힌트')+'</button></div>' : '')+'</div>';
   if(write) h += field('en|'+ws+'|'+o.slot, d && d.en, '영어 1~3문장', 5).replace('<textarea', '<textarea class="main" aria-label="영어 일기"')+'<button class="btn" id="diary-save">'+(d ? '저장' : '올리기')+'</button>';
   /* 내 글이 먼저, 그다음 친구들 */
@@ -1034,7 +1046,7 @@ function saveTalk(){
 function renderIdeaSheet(){
   var nw = addDays(weekStart(today()), 7), plan = ideaPlan(nw), used = [], next = plan[nw] || [];
   Object.keys(plan).forEach(function(w){ if(w < nw) used = used.concat(plan[w]); });
-  var l = LOG.all('idea').filter(function(x){ return used.indexOf(x) < 0; }).sort(function(a, b){ return a.at - b.at; });
+  var l = ideas().filter(function(x){ return used.indexOf(x) < 0; });
   /* 먼저 올라온 표현 둘이 다음 주 미션이 됨. 모자라면 준비된 표현으로 채움 */
   $('sheet-p').innerHTML = sheetHead('표현 제안')+field('idea', '', 'call it a day').replace('<input', '<input aria-label="영어 표현"')
     + '<div style="height:12px"></div><button class="btn" id="idea-save">올리기</button><div class="read">'+l.map(function(x){
