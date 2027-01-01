@@ -611,7 +611,7 @@ function closeSheet(){
   S.sheet = null; killPlayer();
   $('sheet').classList.add('hidden'); $('sheet-p').innerHTML = ''; document.body.style.overflow = '';
 }
-function renderSheet(){ var f = {day:renderDaySheet, video:renderVideoSheet, diary:renderDiarySheet, talk:renderTalkSheet, idea:renderIdeaSheet, cal:renderCalSheet, book:renderBookSheet, add:renderAddSheet, hist:renderHistSheet}[S.sheet.mode];
+function renderSheet(){ var f = {day:renderDaySheet, video:renderVideoSheet, diary:renderDiarySheet, talk:renderTalkSheet, talks:renderTalksSheet, idea:renderIdeaSheet, cal:renderCalSheet, book:renderBookSheet, add:renderAddSheet, hist:renderHistSheet}[S.sheet.mode];
   $('sheet-p').className = 'sheet-p'+(S.sheet.mode === 'cal' || S.sheet.mode === 'day' ? '' : ' full');
   if(S.sheet.mode !== 'video') killPlayer();
   f(); }
@@ -1014,14 +1014,17 @@ function renderHistSheet(){
 }
 
 /* ── 프리톡 ── */
-function renderTalkSheet(){
-  var ws = weekStart(today()), me = S.me.phone4, h = sheetHead('스픽 프리톡');
-  h += '<label class="f" for="f-talk">이야기한 주제</label>'+field('talk', '', '카페에서 주문 바꾸기')+'<div style="height:12px"></div><button class="btn" id="talk-save">올리기</button>';
-  var l = LOG.all('talk').slice().sort(function(a, b){ return a.day < b.day ? 1 : a.day > b.day ? -1 : 0; });
-  function posts(x, t){ return x.length ? '<div class="h">'+t+'</div><div class="read" style="margin-top:0;gap:22px">'+x.map(function(t){ return postHtml(t.p, esc(t.topic), t.p === me ? '<button data-deltalk="'+t.id+'">지우기</button>' : ''); }).join('')+'</div>' : ''; }
-  h += posts(l.filter(function(t){ return t.ws === ws; }), '이번 주')+posts(l.filter(function(t){ return t.ws < ws; }).slice(0, 8), '지난 주제');
-  $('sheet-p').innerHTML = h;
+/* 이번 주 주제만 보이고, 지난 주제는 '지난 주제' 버튼 안에 주마다 묶어 둠 */
+function talkPosts(ws){
+  var me = S.me.phone4, l = talksOf(ws).slice().sort(function(a, b){ return a.day < b.day ? 1 : a.day > b.day ? -1 : 0; });
+  return l.length ? '<div class="h">'+(ws === weekStart(today()) ? '이번 주' : weekRange(ws))+'</div><div class="read" style="margin-top:0;gap:22px">'+l.map(function(t){ return postHtml(t.p, esc(t.topic), t.p === me ? '<button data-deltalk="'+t.id+'">지우기</button>' : ''); }).join('')+'</div>' : '';
 }
+function pastTalks(){ var cw = weekStart(today()), seen = {}; return LOG.all('talk').map(function(t){ return t.ws; }).filter(function(w){ return w < cw && !seen[w] && (seen[w] = 1); }).sort().reverse(); }
+function renderTalkSheet(){
+  $('sheet-p').innerHTML = sheetHead('스픽 프리톡', pastTalks().length ? '<button class="btn2" data-go="talks">지난 주제</button>' : '')
+    + '<label class="f" for="f-talk">이야기한 주제</label>'+field('talk', '', '카페에서 주문 바꾸기')+'<div style="height:12px"></div><button class="btn" id="talk-save">올리기</button>'+talkPosts(weekStart(today()));
+}
+function renderTalksSheet(){ $('sheet-p').innerHTML = sheetHead('지난 주제')+pastTalks().map(talkPosts).join(''); }
 function saveTalk(){
   var t = dget('talk').trim(); if(!t){ toast('주제를 짧게 적어 주세요'); return; }
   saveLog('talk', {id:newId(), ws:weekStart(today()), p:S.me.phone4, day:today(), topic:t}, ['talk']);
@@ -1123,7 +1126,7 @@ function saveWord(){
 function weekClick(t){
   var o = S.sheet, ds = t.dataset, d;
   if(ds.go){
-    var wk = weekStart(today()), from = o && {mode:'diary', ws:o.ws, slot:o.slot};
+    var wk = weekStart(today()), from = o && (o.mode === 'diary' ? {mode:'diary', ws:o.ws, slot:o.slot} : {mode:o.mode});
     openSheet(ds.go === 'diary' ? {mode:'diary', ws:wk, slot:nextSlot(wk)} : ds.go === 'book' ? {mode:'book', part:bookPart()} : ds.go === 'talk' ? {mode:'talk'} : {mode:ds.go, back:from}); return true;
   }
   if(ds.slot){ S.sheet = {mode:'diary', ws:o.ws, slot:ds.slot, hint:o.hint}; renderSheet(); return true; }
