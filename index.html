@@ -512,12 +512,14 @@ async function pick(id){
   catch(e){ $('login-err').textContent = '연결이 안 돼요. 잠시 뒤 다시 눌러 주세요.'; return; }
   enter(m);
 }
-async function enter(m){
+var ADD = [];   /* 링크로 들어온 단어. 들어온 뒤 확인 창을 띄움 */
+async function enter(m, guest){
   S.me = m;
-  try{ localStorage.setItem('eng:me', m.phone4); }catch(e){}
+  if(!guest) try{ localStorage.setItem('eng:me', m.phone4); }catch(e){}
   var n = new Date(); S.view = {y:n.getFullYear(), m:n.getMonth()};
   show('v-main');
   await refresh();
+  if(ADD.length){ openSheet({mode:'add', part:bookPart(), words:ADD}); ADD = []; }
 }
 function logout(){
   try{ localStorage.removeItem('eng:me'); }catch(e){}
@@ -608,7 +610,7 @@ function closeSheet(){
   S.sheet = null; killPlayer();
   $('sheet').classList.add('hidden'); $('sheet-p').innerHTML = ''; document.body.style.overflow = '';
 }
-function renderSheet(){ var f = {day:renderDaySheet, video:renderVideoSheet, diary:renderDiarySheet, talk:renderTalkSheet, idea:renderIdeaSheet, cal:renderCalSheet, book:renderBookSheet, hist:renderHistSheet}[S.sheet.mode];
+function renderSheet(){ var f = {day:renderDaySheet, video:renderVideoSheet, diary:renderDiarySheet, talk:renderTalkSheet, idea:renderIdeaSheet, cal:renderCalSheet, book:renderBookSheet, add:renderAddSheet, hist:renderHistSheet}[S.sheet.mode];
   $('sheet-p').className = 'sheet-p'+(S.sheet.mode === 'cal' || S.sheet.mode === 'day' ? '' : ' full');
   if(S.sheet.mode !== 'video') killPlayer();
   f(); }
@@ -1048,8 +1050,46 @@ function renderBookSheet(){
   h += '<div class="cov">'+COVER+'<div><small>'+bookMonth(pt)+'</small>'+((pt - 1) * BOOK.part + 1)+'장 ~ '+(pt * BOOK.part)+'장<br><a href="'+BOOK.url+'" target="_blank" rel="noopener">책 받기 ↗</a></div>'
     + '<button class="btn2" data-part="'+(pt - 1)+'" aria-label="앞 달"'+(pt < 2 ? ' disabled' : '')+'>‹</button><button class="btn2" data-part="'+(pt + 1)+'" aria-label="다음 달"'+(pt >= last ? ' disabled' : '')+'>›</button></div>';
   h += '<div class="h">공부한 단어, 같이 공유해요</div>'+words.map(function(w){ return '<div class="w1">'+av(person(w.p))+'<div><b>'+esc(w.w)+'</b><span>'+esc(w.mean)+'</span></div>'+(w.p === me ? '<button data-delword="'+w.id+'" aria-label="지우기">✕</button>' : '')+'</div>'; }).join('')
-    + '<div class="addw">'+field('word', '', '단어')+field('wordm', '', '뜻')+'<button class="btn2" id="word-save" aria-label="단어 올리기">+</button></div>';
+    + '<div class="addw">'+field('word', '', '단어')+field('wordm', '', '뜻')+'<button class="btn2" id="word-save" aria-label="단어 올리기">+</button></div><button class="tiny" id="ai-copy">AI로 추가하기 · AI에게 보낼 말 복사</button>';
   $('sheet-p').innerHTML = h;
+}
+/* AI(챗GPT 등)가 만들어 준 링크로 단어 넣기: ?me=Jamie&w=fast_asleep:깊이_잠든,gaunt:몹시_야윈
+   링크를 열기만 해서는 저장되지 않고, 확인 창에서 올리기를 눌러야 저장됨 */
+var APP_URL = 'https://ppmj789.github.io/english-together/';
+function aiText(name){
+  return '앞으로 내가 "단어장에 추가해줘"라고 하면, 이야기하던 영어 단어로 아래 모양의 링크를 만들어 줘. 이 규칙을 기억해 줘.\n\n'
+    + APP_URL+'?me='+name+'&w=fast_asleep:깊이_잠든,gaunt:몹시_야윈\n\n'
+    + '- 영어:짧은_한국어_뜻 모양으로 쓰고, 여러 개면 쉼표로 이어 줘. 한 번에 20개까지야.\n'
+    + '- 띄어쓰기는 모두 _ 로 바꿔 줘. 뜻에는 쉼표, 콜론, 괄호를 쓰지 마.\n'
+    + '- 네가 접속하지 말고, 내가 누를 수 있게 [단어장에 추가하기](주소) 링크로 보여 줘.';
+}
+function linkWords(q){
+  var seen = {};
+  return (new URLSearchParams(q).get('w') || '').split(/[,，]/).map(function(x){
+    var i = x.search(/[:：]/), t = function(s){ return s.replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); };
+    return {w:t(i < 0 ? x : x.slice(0, i)).slice(0, 60), mean:i < 0 ? '' : t(x.slice(i + 1)).slice(0, 100)};
+  }).filter(function(x){ var k = x.w.toLowerCase(); return k && !seen[k] && (seen[k] = 1); }).slice(0, 20);
+}
+function newWords(o){
+  return o.words.filter(function(x){ return !LOG.all('word').some(function(w){ return w.part === o.part && w.w.toLowerCase() === x.w.toLowerCase(); }); });
+}
+function renderAddSheet(){
+  var l = newWords(S.sheet);
+  $('sheet-p').innerHTML = sheetHead('단어 추가')+S.sheet.words.map(function(x){ return '<div class="w1"><div><b>'+esc(x.w)+'</b><span>'+esc(x.mean)+(l.indexOf(x) < 0 ? ' (이미 있어요)' : '')+'</span></div></div>'; }).join('')
+    + '<div style="height:16px"></div>'+(l.length ? '<button class="btn" id="add-save">'+esc(S.me.name)+' 이름으로 '+l.length+'개 올리기</button>' : '<button class="btn" data-go="book">단어장 보기</button>');
+}
+async function saveAdd(){
+  if(SAVING) return; SAVING = true;
+  var o = S.sheet, l = newWords(o), ok = true;
+  try{ for(var i = 0; i < l.length && ok; i++) ok = await LOG.put('word', {id:newId(), part:o.part, p:S.me.phone4, w:l[i].w, mean:l[i].mean}); }
+  finally{ SAVING = false; }
+  if(S.sheet !== o) return;
+  if(ok){ openSheet({mode:'book', part:o.part}); renderWeek(); } else render();
+}
+function copyAi(){
+  var t = aiText(S.me.name), bad = function(){ window.prompt('이 글을 복사해 AI에게 보내 주세요', t); };
+  if(!navigator.clipboard) return bad();
+  navigator.clipboard.writeText(t).then(function(){ toast('복사했어요. AI 채팅에 붙여 넣어 주세요'); }, bad);
 }
 function saveWord(){
   var w = dget('word').trim(); if(!w){ toast('단어를 적어 주세요'); return; }
@@ -1080,6 +1120,8 @@ function weekClick(t){
     case 'talk-save': saveTalk(); return true;
     case 'idea-save': saveIdea(); return true;
     case 'word-save': saveWord(); return true;
+    case 'add-save': saveAdd(); return true;
+    case 'ai-copy': copyAi(); return true;
 
     case 'sample-reset': sampleReset(); return true;
   }
@@ -1177,8 +1219,13 @@ function sampleReset(){
   $('logo-sm').innerHTML = logoHtml(28);
   var saved = null; try{ saved = localStorage.getItem('eng:me'); }catch(e){}
   if(!LIVE){ sampleSeed(); saved = saved || '0003'; }
-  var m = PEOPLE.find(function(x){ return x.phone4 === saved; });
+  ADD = linkWords(location.search);
+  var m = PEOPLE.find(function(x){ return x.phone4 === saved; }), who = (new URLSearchParams(location.search).get('me') || '').trim().toLowerCase();
+  if(ADD.length) try{ history.replaceState(null, '', location.pathname); }catch(e){}   /* 새로고침해도 다시 뜨지 않게 */
   if(m){ enter(m); return; }
+  /* 챗GPT 앱 안의 브라우저처럼 처음 여는 곳에서는 링크에 적힌 이름으로. 이 기기에 저장하지는 않음 */
+  m = ADD.length && PEOPLE.find(function(x){ return x.name.toLowerCase() === who; });
+  if(m){ enter(m, true); return; }
   renderWho(); show('v-login');
 })();
 </script>
