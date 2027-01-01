@@ -1063,9 +1063,16 @@ function aiText(name){
     + '- 띄어쓰기는 모두 _ 로 바꿔 줘. 뜻에는 쉼표, 콜론, 괄호를 쓰지 마.\n'
     + '- 네가 접속하지 말고, 내가 누를 수 있게 [단어장에 추가하기](주소) 링크로 보여 줘.';
 }
+/* 책 앱에서 공유한 글(?t=). 도서 앱은 “고른 글” 뒤에 책 이름과 안내문을 붙여 보내므로 고른 글만 남김 */
+function sharedWord(t){
+  t = (t || '').trim(); var m = t.match(/^[“"]([\s\S]+?)[”"]\s*(\n|$)/);
+  t = (m ? m[1] : t.split(/\n\s*\n|\n(?=https?:)/)[0]).replace(/\s+/g, ' ').replace(/^[\s“”"‘.,;:!?()]+|[\s“”"’.,;:!?()]+$/g, '');
+  return t && !/^https?:/.test(t) ? [{w:t.slice(0, 60).trim(), mean:''}] : [];
+}
 function linkWords(q){
-  var seen = {};
-  return (new URLSearchParams(q).get('w') || '').split(/[,，]/).map(function(x){
+  var seen = {}, p = new URLSearchParams(q);
+  if(!p.get('w')) return sharedWord(p.get('t'));
+  return (p.get('w') || '').split(/[,，]/).map(function(x){
     var i = x.search(/[:：]/), t = function(s){ return s.replace(/_/g, ' ').replace(/\s+/g, ' ').trim(); };
     return {w:t(i < 0 ? x : x.slice(0, i)).slice(0, 60), mean:i < 0 ? '' : t(x.slice(i + 1)).slice(0, 100)};
   }).filter(function(x){ var k = x.w.toLowerCase(); return k && !seen[k] && (seen[k] = 1); }).slice(0, 20);
@@ -1075,16 +1082,16 @@ function newWords(o){
 }
 function renderAddSheet(){
   var l = newWords(S.sheet);
-  $('sheet-p').innerHTML = sheetHead('단어 추가')+S.sheet.words.map(function(x){ return '<div class="w1"><div><b>'+esc(x.w)+'</b><span>'+esc(x.mean)+(l.indexOf(x) < 0 ? ' (이미 있어요)' : '')+'</span></div></div>'; }).join('')
+  $('sheet-p').innerHTML = sheetHead('단어 추가')+S.sheet.words.map(function(x){ return '<div class="w1"><div><b>'+esc(x.w)+'</b><span>'+esc(x.mean)+(l.indexOf(x) < 0 ? ' (이미 있어요)' : '')+'</span></div></div>'+(x.mean || l.indexOf(x) < 0 ? '' : field('addm-'+x.w, '', '뜻 (안 적어도 돼요)')); }).join('')
     + '<div style="height:16px"></div>'+(l.length ? '<button class="btn" id="add-save">'+esc(S.me.name)+' 이름으로 '+l.length+'개 올리기</button>' : '<button class="btn" data-go="book">단어장 보기</button>');
 }
 async function saveAdd(){
   if(SAVING) return; SAVING = true;
   var o = S.sheet, l = newWords(o), ok = true;
-  try{ for(var i = 0; i < l.length && ok; i++) ok = await LOG.put('word', {id:newId(), part:o.part, p:S.me.phone4, w:l[i].w, mean:l[i].mean}); }
+  try{ for(var i = 0; i < l.length && ok; i++) ok = await LOG.put('word', {id:newId(), part:o.part, p:S.me.phone4, w:l[i].w, mean:l[i].mean || dget('addm-'+l[i].w).trim().slice(0, 100)}); }
   finally{ SAVING = false; }
   if(S.sheet !== o) return;
-  if(ok){ openSheet({mode:'book', part:o.part}); renderWeek(); } else render();
+  if(ok){ l.forEach(function(x){ dset('addm-'+x.w, null); }); openSheet({mode:'book', part:o.part}); renderWeek(); } else render();
 }
 function copyAi(){
   var t = aiText(S.me.name), bad = function(){ window.prompt('이 글을 복사해 AI에게 보내 주세요', t); };
