@@ -845,7 +845,7 @@ var PROMPT0 = '2026-12-28';
 var PROMPTS = [
   {a:{q:'What did you end up doing after work this week?', ko:'이번 주 퇴근하고 결국 뭐 했어요?',
       expr:'ended up ~ing', mean:'(계획과 다르게) 결국 ~하게 됐다', ex:'I ended up watching dramas all night.', re:/\bend(s|ed|ing)? up\b/i, up:['tired','drained','기운이 쏙 빠진']},
-   b:{q:'What are you kinda into these days?', ko:'요즘 뭐에 좀 빠져 있어요?', by:'0004',
+   b:{q:'What are you kinda into these days?', ko:'요즘 뭐에 좀 빠져 있어요?',
       expr:"I'm kinda into ~", mean:'요즘 ~에 좀 빠져 있다', ex:"I'm kinda into baking these days.", re:/\bkind(a| of) into\b/i, up:['good','so worth it','그만한 값을 하는']}},
   {a:{q:'What takes forever in your day?', ko:'하루 중에 한참 걸리는 일은 뭐예요?',
       expr:'takes forever', mean:'(과장해서) 한참 걸린다', ex:'Getting ready in the morning takes forever.', re:/\b(takes?|took|taking) forever\b/i, up:['busy','swamped','일이 산더미인']},
@@ -853,7 +853,7 @@ var PROMPTS = [
       expr:'hit the spot', mean:'(음식이) 딱 먹고 싶던 그 맛이다', ex:'That hot soup really hit the spot.', re:/\bhit(s|ting)? the spot\b/i, up:['hungry','starving','배고파 죽겠는']}},
   {a:{q:"What can't you be bothered to do these days?", ko:'요즘 귀찮아서 안 하게 되는 일은 뭐예요?',
       expr:"can't be bothered to ~", mean:'귀찮아서 ~할 마음이 안 든다', ex:"I can't be bothered to cook tonight.", re:/\b(can(['’]?t|not)|could(n['’]?t| not)) be bothered\b/i, up:['boring','such a drag','지루하고 귀찮은 일']},
-   b:{q:"What can't you wait to do?", ko:'빨리 하고 싶어서 못 기다리겠는 일은 뭐예요?', by:'0002',
+   b:{q:"What can't you wait to do?", ko:'빨리 하고 싶어서 못 기다리겠는 일은 뭐예요?',
       expr:"can't wait to ~", mean:'빨리 ~하고 싶다', ex:"I can't wait to see you guys.", re:/\bcan(['’]?t|not) wait\b/i, up:['excited','pumped','잔뜩 신난']}}
 ];
 function weekIdx(ws){ return Math.round((parse(ws) - parse(PROMPT0)) / 6048e5); }
