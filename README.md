@@ -1,21 +1,22 @@
-# 영어 같이 하기
+# 미지의 영어 (未知의 English)
 
-넷이서 **매일 스픽 + 한 주에 자막 없이 영상 3편** 하는 걸 체크하는 작은 앱.
+넷이서 **매일 스픽, 한 주에 교환일기 두 번과 프리톡 한 번, 한 달에 원서 여덟 장**을 함께 하는 작은 앱.
 
-- 화면: `index.html` 하나 (GitHub Pages) — https://ppmj789.github.io/english-together/
-- 백엔드: 미지의 서재(read-together)와 같은 Supabase 프로젝트의 `eng_*` 테이블
-- DB 마이그레이션은 **read-together 저장소** `supabase/migrations/20261116120000_eng_study.sql` 에 있음
-  (같은 DB의 마이그레이션 이력을 한 저장소로 모으기 위해). 테이블을 바꿀 땐 그쪽에 새 파일 추가.
+- 화면: `index.html` 하나 (GitHub Pages) — https://ppmj789.github.io/english-together/ (`master` 에 올리면 바로 반영)
+- 백엔드: 미지의 서재(read-together)와 같은 Supabase 프로젝트의 `eng_*` 테이블. 로그인 없음
+- DB 마이그레이션: 처음 것은 **read-together 저장소** `supabase/migrations/20261116120000_eng_study.sql`, `eng_log` 는 이 저장소 `db/20270101_eng_log.sql`
+- 실제 앱 주소가 아닌 곳에서 열면 샘플 자료만 씀(진짜 기록에 닿지 않음)
 
-## 쓰는 법
-1. Simon · MiMi · Jamie · Yuna 중 내 캐릭터 고르기 (사람은 index.html 의 PEOPLE 에 고정, 나중에 합류한 사람은 `from` 에 합류일)
-2. My Todos 에서 매일 `Speak 레슨` 체크 — 다 같이 하면(또는 패스권) 달력 그날이 모두의 색으로 칠해짐 ✨
-3. 이번 주 영상 3편(index.html 의 `VIDEO_SETS`)을 보고 하나씩 체크 — 주(월~일)마다 0/3 부터 새로
-4. 패스권은 한 주 1장, My Todos 오른쪽 위 `🎫 패스권 쓰기`
-5. Crew 에서 오늘 리액션(👏 😂 ❤️)·아직 안 한 사람에게 💬 카톡 독촉
+## 화면
+- **오늘:** 네잎클로버의 내 잎을 누르면 스픽 체크. 패스권은 한 주 1장. 지난 기록은 `달력`
+- **이번 주:** 교환일기 두 번(아무 날이나, 미션 표현 넣기)과 프리톡 주제. 일요일까지
+- **이 달:** 《오즈의 마법사》 1월 1~8장, 2월 9~16장, 3월 17~24장. 읽은 장 번호를 누름. 단어는 함께 공유
+- **표현 제안:** 먼저 온 순서로 매주 두 개씩 다음 주 미션 표현이 됨. 없으면 `PROMPTS` 의 준비된 표현
 
-영상을 바꾸려면 `VIDEO_SETS` 에 `{from:'그 주 월요일', list:[...]}` 묶음을 추가.
+## 기록
+- `eng_check` 스픽·패스권, `eng_watch` 영상, `eng_log` 일기·프리톡·제안·단어·읽은 장(`kind` 로 구분, 내용은 `data`)
+- 사람은 index.html 의 `PEOPLE` 에 고정
 
-**자동:** 매주 월요일 0시 5분(한국 시간)에 GitHub Actions(`.github/workflows/weekly-videos.yml`)가
-`scripts/weekly_videos.py` 를 돌려 TED-Ed ↔ BBC(6 Minute English · Real Easy English)를 번갈아, 지난번 이후 새로 올라온 영상을 최대 3편(모자라면 있는 만큼) 넣는다.
-그 주 묶음을 미리 손으로 넣어두면 자동은 건너뛴다. 실패하면 GitHub가 저장소 주인에게 메일을 보낸다.
+## 삭제 예정: 보너스 영상
+2027년 1월 3일(일)까지만 보임(`VIDEO_LAST`). 그 뒤에 영상 창 코드, `VIDEO_SETS`, `scripts/weekly_videos.py` 를 지우면 됨.
+매주 영상을 넣던 GitHub Actions 는 이미 뺌. `eng_watch` 의 지난 기록은 그대로 둠.
