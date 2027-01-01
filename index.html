@@ -663,7 +663,7 @@ function vrows(ws, list){
 function renderVideoSheet(){
   var o = S.sheet, cw = weekStart(today()), list = weekVids(cw);
   if(!$('s-list')){ killPlayer(); $('sheet-p').innerHTML = '<div id="s-head"></div><div id="s-player"></div><div id="s-list"></div>'; }
-  $('s-head').innerHTML = '<div class="sheet-h"><b>'+'보너스 영상'+'</b>'
+  $('s-head').innerHTML = '<div class="sheet-h"><b>'+'지난 영상'+'</b>'
     + '<button class="sheet-x" id="sheet-x" aria-label="닫기">✕</button></div>';
   /* 플레이어: 같은 영상이면 그대로 둠(보는 중 끊기지 않게) */
   var pv = o.play && weekVids(o.play.ws).find(function(x){ return x.vid === o.play.vid; }), key = pv ? o.play.ws+'|'+pv.vid : null;
@@ -967,7 +967,7 @@ function renderWeek(){
   $('month').innerHTML = '<div class="mon"><button class="cvr" data-go="book" aria-label="'+BOOK.ko+'">'+COVER+'</button><div class="dth">'
     + dateHead(n+'/'+BOOK.part, bookMonth(pt), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()+'일까지')+'<button class="btn2" data-go="book">단어 ›</button></div></div>'
     + '<div class="chl">장 번호 · 읽은 장을 눌러요</div><div class="chs">'+c+'</div><div class="pals">'+pals+'</div>'
-    + (ws0 <= VIDEO_LAST ? '<button class="tiny" id="vopen">보너스 영상 · 이번 주까지</button>' : '');
+    + (ws0 <= VIDEO_LAST ? '<button class="tiny" id="vopen">지난 영상 · 이번 주까지</button>' : '');
 }
 /* 창 머리. 다른 창에서 들어왔으면 왼쪽에 뒤로, 아니면 오른쪽에 닫기 */
 function sheetHead(t, more){

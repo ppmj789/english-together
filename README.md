@@ -18,6 +18,6 @@
 - `eng_check` 스픽·패스권, `eng_watch` 영상, `eng_log` 일기·프리톡·제안·단어·읽은 장(`kind` 로 구분, 내용은 `data`)
 - 사람은 index.html 의 `PEOPLE` 에 고정
 
-## 삭제 예정: 보너스 영상
+## 삭제 예정: 지난 영상
 2027년 1월 3일(일)까지만 보임(`VIDEO_LAST`). 그 뒤에 영상 창 코드, `VIDEO_SETS`, `scripts/weekly_videos.py` 를 지우면 됨.
 매주 영상을 넣던 GitHub Actions 는 이미 뺌. `eng_watch` 의 지난 기록은 그대로 둠.
