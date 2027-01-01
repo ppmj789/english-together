@@ -216,25 +216,30 @@ textarea,input.in,textarea.main{border-radius:14px}
 .btn2.wide{display:block;width:100%}.wl{margin-top:16px}
 .addw{display:flex;gap:8px;margin-top:10px}.addw .in{flex:1;min-width:0}.addw .btn2{width:48px;padding:0;font-size:22px;flex:none}
 /* 첫 화면: 오늘 · 이번 주 · 이번 달이 휴대폰 한 화면에 들어가는 크기 */
-#v-main .top{margin-bottom:8px}
-#v-main .sec{padding:12px 0 14px}
+#v-main{--gap:clamp(18px,calc(13.3svh - 74px),30px);margin-bottom:-36px}
+#v-main .top{margin:-8px 0 8px}
+#v-main .sec{padding:var(--gap) 0}
+#v-main #month{padding-bottom:0}
 #v-main .dt b{font-size:32px}
 #v-main .dth{margin-bottom:8px}
-#todo .hero{width:min(60%,250px);margin:0 auto}
-#todo .leafb{font-size:13px}#todo .leafb img{width:20px;height:20px}
-#todo .tiny{margin:2px auto -8px;min-height:36px}
-#week .tile{min-height:86px;padding:12px 14px;gap:8px}
+/* 클로버는 남는 높이만큼만: 화면이 작으면 작아짐 */
+#todo{position:relative}
+#todo .hero{width:clamp(146px,calc(93.3svh - 478px),190px);margin:-8px auto 0}
+#todo .leafb{font-size:12px;line-height:1.15}#todo .leafb img{width:18px;height:18px;margin-bottom:1px}#todo .leafb small{font-size:11px}
+#todo .tiny{position:absolute;right:0;bottom:calc(var(--gap) - 10px);margin:0;min-height:40px}
+#week .tile{min-height:80px;padding:10px 14px;gap:4px}
 #week .tile b{font-size:17px}
 #week .tile p{font-size:13px;line-height:1.35}
 .chs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
 .mon{display:flex;align-items:center;gap:14px}
-.mon .cvr{flex:none;border-radius:6px;overflow:hidden;line-height:0}.mon .cvr img{width:51px;height:68px}
+.mon .cvr{flex:none;border-radius:6px;overflow:hidden;line-height:0}.mon .cvr img{width:42px;height:56px}
 .mon .dth{flex:1;margin:0!important}
 .chl{font-size:13px;color:#555;margin:10px 0 6px}
 .pals{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:#555}.pals span{display:flex;align-items:center;gap:4px}.pals b{font-weight:600;color:var(--ink)}
 .pals .av{width:20px;height:20px}.pals .av img{width:14px;height:14px}
 .chs button{aspect-ratio:1;border-radius:50%;background:#ececea;font-size:15px;font-weight:600;color:#555}
 .chs button.on{background:#4f9e12;color:#fff}
+.chl{display:flex;align-items:center;justify-content:space-between;gap:8px}.chl .tiny{margin:-10px 0;min-height:40px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* 오늘의 클로버: 첫 화면의 주인공. 한 사람이 한 잎 */
@@ -985,8 +990,7 @@ function renderWeek(){
   var ws0 = weekStart(t);
   $('month').innerHTML = '<div class="mon"><button class="cvr" data-go="book" aria-label="'+BOOK.ko+'">'+COVER+'</button><div class="dth">'
     + dateHead(n+'/'+BOOK.part, bookMonth(pt), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate()+'일까지')+'<button class="btn2" data-go="book">단어 ›</button></div></div>'
-    + '<div class="chl">장 번호 · 읽은 장을 눌러요</div><div class="chs">'+c+'</div><div class="pals">'+pals+'</div>'
-    + (ws0 <= VIDEO_LAST ? '<button class="tiny" id="vopen">지난 영상 · 이번 주까지</button>' : '');
+    + '<div class="chl"><span>장 번호 · 읽은 장을 눌러요</span>'+(ws0 <= VIDEO_LAST ? '<button class="tiny" id="vopen">지난 영상 · 이번 주까지</button>' : '')+'</div><div class="chs">'+c+'</div><div class="pals">'+pals+'</div>';
 }
 /* 창 머리. 다른 창에서 들어왔으면 왼쪽에 뒤로, 아니면 오른쪽에 닫기 */
 function sheetHead(t, more){
