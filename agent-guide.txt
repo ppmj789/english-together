@@ -1,23 +1,30 @@
-미지의 영어: 매주 미션 표현 2개 넣는 법 (에이전트용)
-버전 1 · 2027-01-02
+미지의 영어: 매주 숏폼 영상 1개와 표현 1개 넣는 법 (에이전트용)
+버전 2 · 2027-01-02 · 바뀐 점: 한 주에 표현 2개 대신, 영상 1개와 거기 나오는 표현 1개를 넣습니다. 버전 1 방식(slot a, b)은 쓰지 않습니다.
 작업할 때마다 이 글을 새로 읽으세요. 방법이 바뀌면 여기만 고칩니다.
 https://ppmj789.github.io/english-together/agent-guide.txt
 
 [하는 일]
-네 명이 한 주에 영어 일기를 두 번 씁니다. 일기마다 꼭 써 볼 영어 표현이 하나씩 있습니다.
-일요일까지 다음 주 표현 2개(a = 첫 번째, b = 두 번째)를 넣으세요. 한 주는 월요일에 시작합니다(한국 시간).
-안 넣으면 멤버가 올린 제안, 그것도 없으면 앱에 준비된 표현이 대신 나옵니다.
+네 명이 매주 짧은 영상 하나를 보고, 거기 나오는 표현 하나를 그 주의 영어 일기 두 번에 모두 씁니다. 며칠 간격으로 두 번 꺼내 써서 외우는 것이 목적입니다.
+일요일까지 다음 주 몫으로 영상 1개, 표현 1개, 질문 2개를 넣으세요. 한 주는 월요일에 시작합니다(한국 시간).
+안 넣으면 멤버가 올린 제안, 그것도 없으면 앱에 준비된 영상과 표현이 대신 나옵니다.
 
 [지켜 주세요]
-- 이번 주와 지난주 표현은 바꾸지 않습니다. 이미 쓴 일기와 어긋납니다. 다음 주부터만 넣으세요.
+- 이번 주와 지난주 것은 바꾸지 않습니다. 이미 쓴 일기와 어긋납니다. 다음 주부터만 넣으세요.
 - id 가 mission- 으로 시작하는 줄만 쓰고 고칩니다. 일기, 단어 등 다른 기록은 만들거나 고치거나 지우지 않습니다.
-- 준일이 표현을 정해 주면 그대로 씁니다. 안 정해 주면 2개를 골라 준일에게 먼저 보여 주고, 좋다고 하면 넣습니다.
+- 준일에게 영상 주소, 표현, 질문을 먼저 보여 주고, 좋다고 하면 넣습니다.
 
-[좋은 표현]
-- 친구끼리 일상에서 자주 쓰는 짧은 구어 표현. 시험용 단어나 어려운 숙어는 피합니다.
+[영상 고르기]
+- 유튜브 영상만 됩니다. 1분 안팎이 좋고 길어도 2분을 넘지 않습니다.
+- 영상에서 그 표현을 실제로 말해야 합니다. 자막이나 설명 글로 확인하고, 확인하지 못했으면 준일에게 그렇다고 말하세요.
+- 다른 사이트에서 재생을 막아 둔 영상은 앱에서 안 나옵니다. 아래 주소가 오류 없이 열리는지 확인하세요.
+  https://www.youtube.com/oembed?format=json&url=영상주소
+- 공식 채널의 영상을 고릅니다. 남의 영상을 허락 없이 다시 올린 채널은 피합니다.
+
+[표현 고르기]
+- 친구끼리 일상에서 자주 쓰는 짧은 구어 표현 하나. 시험용 단어나 어려운 숙어는 피합니다.
 - 전에 쓴 표현은 다시 쓰지 않습니다. 아래 1번으로 확인합니다.
-- 앱에 이미 있는 것: ended up ~ing / I'm kinda into ~ / takes forever / hit the spot / can't be bothered to ~ / can't wait to ~
-- 질문은 그 표현으로 한두 문장 답하기 쉬운 것으로 짧게 씁니다.
+- 앱에 이미 있는 것: ended up ~ing / I'm kinda into ~ / call it a day / hit the spot / a no-brainer / food coma / go with the flow / burned out
+- 질문 2개는 그 표현으로 한두 문장 답하기 쉬운 것으로, 서로 다른 상황을 묻습니다.
 
 [주소와 열쇠]
 주소: https://kkkmsnyiwliovitsmsmw.supabase.co/rest/v1/eng_log
@@ -27,35 +34,34 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 [1. 먼저 읽기]
 GET https://kkkmsnyiwliovitsmsmw.supabase.co/rest/v1/eng_log?kind=eq.idea&select=id,phone4,data&order=created_at
-- data.week 가 있으면 이미 넣은 미션입니다.
-- data.week 가 없고 data.text 가 있으면 멤버가 올린 제안입니다. 아직 안 쓴 제안이 있으면 오래된 것부터 먼저 씁니다.
-  그때 미션 data 에 "idea": 제안의 id, "by": 제안의 phone4 를 함께 넣으면 누가 추천했는지 앱에 나옵니다.
+- data.week 가 있으면 이미 넣은 주입니다.
+- data.week 가 없고 data.text 가 있으면 멤버가 올린 표현 제안입니다. 아직 안 쓴 제안이 있으면 오래된 것부터, 그 표현이 나오는 영상을 찾아 먼저 씁니다.
+  그때 data 에 "idea": 제안의 id, "by": 제안의 phone4 를 함께 넣으면 누가 추천했는지 앱에 나옵니다.
 
-[2. 넣기] 두 개를 한 번에 보냅니다. 같은 id 로 다시 보내면 고쳐집니다.
+[2. 넣기] 한 주에 한 줄입니다. 같은 id 로 다시 보내면 고쳐집니다.
 POST https://kkkmsnyiwliovitsmsmw.supabase.co/rest/v1/eng_log?on_conflict=id
 Content-Type: application/json
 Prefer: resolution=merge-duplicates,return=representation
 
 [
-  {"id":"mission-2027-01-11-a","kind":"idea","phone4":"0003","data":{
-    "week":"2027-01-11","slot":"a",
-    "expr":"call it a day",
-    "mean":"오늘은 여기까지 하고 끝내다",
-    "q":"When did you call it a day this week?",
-    "ko":"이번 주에 언제 '오늘은 여기까지!' 했어요?",
-    "ex":"I was so tired, so I called it a day at six."}},
-  {"id":"mission-2027-01-11-b","kind":"idea","phone4":"0003","data":{
-    "week":"2027-01-11","slot":"b",
-    "expr":"...","mean":"...","q":"...","ko":"...","ex":"..."}}
+  {"id":"mission-2027-01-11","kind":"idea","phone4":"0003","data":{
+    "week":"2027-01-11",
+    "yt":"https://www.youtube.com/watch?v=AZXERmRNKAQ",
+    "expr":"hit the spot",
+    "mean":"(음식이) 딱 먹고 싶던 그 맛이다",
+    "ex":"That hot soup really hit the spot.",
+    "a":{"q":"What food hit the spot recently?","ko":"최근에 먹은 것 중 딱 좋았던 건 뭐예요?"},
+    "b":{"q":"What hits the spot on a rainy day?","ko":"비 오는 날엔 뭐가 딱이에요?"}}}
 ]
 
-- id: mission-그 주 월요일-a 또는 b. week 는 꼭 월요일 날짜(YYYY-MM-DD)입니다.
+- id: mission-그 주 월요일. week 는 꼭 월요일 날짜(YYYY-MM-DD)입니다.
 - phone4: 저장에 필요한 값이라 늘 "0003" 을 넣습니다. 앱에는 나오지 않습니다.
-- expr 영어 표현, mean 한국어 뜻, q 영어 질문, ko 질문의 한국어 뜻, ex 예문(힌트를 누르면 나옴). 모두 글자로 넣습니다.
+- yt 영상 주소(youtube.com/shorts/ 주소를 넣으면 세로로 크게 나옴), expr 영어 표현, mean 한국어 뜻, ex 예문(힌트를 누르면 나옴)
+- a 는 첫 번째 일기 질문, b 는 두 번째 일기 질문. q 는 영어, ko 는 한국어 뜻
 - 바뀌는 자리는 ~ 로 적습니다. 예: can't wait to ~
-- 더 쉬운 말 바꾸기 힌트를 넣고 싶으면 "up":["tired","drained","기운이 쏙 빠진"] 처럼 3칸을 넣습니다. 없어도 됩니다.
+- 없어도 되는 것: "from": 영상을 시작할 초(숫자), "match": 모양이 많이 바뀌는 표현의 다른 꼴, 예 ["went with the flow"]
 
 [3. 확인]
-GET https://kkkmsnyiwliovitsmsmw.supabase.co/rest/v1/eng_log?id=like.mission-2027-01-11-*&select=id,data
-두 줄이 나오면 된 것입니다. 준일에게 어느 주에 어떤 표현 2개를 넣었는지 알려 주세요.
+GET https://kkkmsnyiwliovitsmsmw.supabase.co/rest/v1/eng_log?id=like.mission-2027-01-11*&select=id,data
+한 줄이 나오면 된 것입니다. 준일에게 어느 주에 어떤 영상과 표현을 넣었는지 알려 주세요.
 오류가 나면 억지로 다시 하지 말고 오류 글을 그대로 준일에게 전해 주세요.
