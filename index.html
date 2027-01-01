@@ -862,10 +862,12 @@ function weekIdx(ws){ return Math.round((parse(ws) - parse(PROMPT0)) / 6048e5); 
 var FREE = {expr:'', a:{q:'What happened this week?', ko:'이번 주에 무슨 일이 있었어요?'}, b:{q:'What are you looking forward to?', ko:'요즘 기대하고 있는 일은 뭐예요?'}};
 function prompts(ws){
   var n = PROMPTS.length;
-  if(ws <= PROMPT0) return PROMPTS[((weekIdx(ws) % n) + n) % n];
+  if(!oneClip(ws)) return PROMPTS[((weekIdx(ws) % n) + n) % n];
   var s = (ideaPlan(ws)[ws] || [])[0], w = mission(ws) || (s ? {expr:s.text, by:s.p, a:{q:'What happened this week?', ko:'이 표현으로 이번 주 이야기를 써요'}, b:{q:'Use it again in a new story.', ko:'이번에는 다른 이야기에 써 봐요'}} : FREE);
   return {a:weekPrompt(w, 'a'), b:weekPrompt(w, 'b')};
 }
+/* 영상 하나·표현 하나로 쓰는 주인지. 2026-12-28 주는 피클이 넣었을 때만 새 방식 */
+function oneClip(ws){ return ws > PROMPT0 || !!mission(ws); }
 /* 미리 정해 둔 한 주(피클이 넣음, 방법은 agent-guide.txt): eng_log 의 idea 중 week(월요일)가 있는 것 */
 function mission(ws){ return LOG.all('idea').find(function(x){ return x.week === ws && x.expr && x.a && x.a.q && x.b && x.b.q; }); }
 /* 표현을 썼는지 보는 식: 낱말 끝이 조금 바뀐 것(calls, called)도 쓴 것으로 봄. 안 맞아도 저장은 막지 않음(loose) */
@@ -1000,7 +1002,7 @@ function mokMark(){ var o = S.sheet; if($('mok')) $('mok').className = prompts(o
 function renderDiarySheet(){
   var o = S.sheet, ws = o.ws, me = S.me.phone4, q = prompts(ws)[o.slot], d = diaryOf(ws, o.slot, me), now = ws === weekStart(today()), write = now && (!d || o.edit);
   var h = sheetHead(now ? '교환일기' : weekRange(ws), now ? '<button class="btn2" data-go="hist">지난 일기</button>' : '');
-  if(now || ws > PROMPT0) h += '<div class="nums">'+['a', 'b'].map(function(s, i){ return '<button data-slot="'+s+'"'+(o.slot === s ? ' class="on"' : '')+' aria-label="'+(i ? '두 번째' : '첫 번째')+' 일기">'+(i + 1)+(diaryOf(ws, s, me) ? '<span class="ck">'+CHECK_SVG+'</span>' : '')+'</button>'; }).join('')+'</div>';
+  if(now || oneClip(ws)) h += '<div class="nums">'+['a', 'b'].map(function(s, i){ return '<button data-slot="'+s+'"'+(o.slot === s ? ' class="on"' : '')+' aria-label="'+(i ? '두 번째' : '첫 번째')+' 일기">'+(i + 1)+(diaryOf(ws, s, me) ? '<span class="ck">'+CHECK_SVG+'</span>' : '')+'</button>'; }).join('')+'</div>';
   var top = h; h = recTag(q.by)+'<div class="q">'+esc(q.q)+'</div><div class="qko">'+esc(q.ko)+'</div>';
   if(q.expr) h += '<div class="expr">'+(write ? '미션 표현 <i id="mok">✓</i>' : '')+'<b>'+esc(q.expr)+'</b>'+esc(q.mean)
     + (q.ex && (o.hint || !now) ? '<div class="ex">'+esc(q.ex)+(q.up ? '<br>'+esc(q.up[0])+' → <strong>'+esc(q.up[1])+'</strong> '+esc(q.up[2]) : '')+'</div>' : '')
@@ -1024,7 +1026,7 @@ function saveDiary(){
 /* 지난 일기: 그동안 쓴 표현이 한 칸씩 쌓임. 누르면 그때 질문과 모두의 글 */
 function renderHistSheet(){
   var cw = weekStart(today()), seen = {}, l = [];
-  LOG.all('diary').forEach(function(d){ var k = d.ws+'|'+(d.ws > PROMPT0 ? 'a' : d.slot); if(d.ws < cw && !seen[k]){ seen[k] = 1; l.push(k); } });
+  LOG.all('diary').forEach(function(d){ var k = d.ws+'|'+(oneClip(d.ws) ? 'a' : d.slot); if(d.ws < cw && !seen[k]){ seen[k] = 1; l.push(k); } });
   l.sort(function(x, y){ x = x.split('|'); y = y.split('|'); return x[0] !== y[0] ? (x[0] < y[0] ? 1 : -1) : x[1] < y[1] ? -1 : 1; });
   $('sheet-p').innerHTML = sheetHead('지난 일기')+'<div class="tiles">'+l.map(function(k){
     var a = k.split('|'), q = prompts(a[0])[a[1]];
