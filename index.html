@@ -1054,7 +1054,7 @@ function renderBookSheet(){
   h += '<div class="cov">'+COVER+'<div><small>'+bookMonth(pt)+'</small>'+((pt - 1) * BOOK.part + 1)+'장 ~ '+(pt * BOOK.part)+'장<br><a href="'+BOOK.url+'" target="_blank" rel="noopener">책 받기 ↗</a></div>'
     + '<button class="btn2" data-part="'+(pt - 1)+'" aria-label="앞 달"'+(pt < 2 ? ' disabled' : '')+'>‹</button><button class="btn2" data-part="'+(pt + 1)+'" aria-label="다음 달"'+(pt >= last ? ' disabled' : '')+'>›</button></div>';
   h += '<div class="h">공부한 단어, 같이 공유해요</div>'
-    + '<button class="btn2 wide" id="ai-copy">AI에게 보낼 말 복사</button><div class="addw">'+field('word', '', '단어')+field('wordm', '', '뜻')+'<button class="btn2" id="word-save" aria-label="단어 올리기">+</button></div><div class="wl">'+words.map(function(w){ return '<div class="w1">'+av(person(w.p))+'<div><b>'+esc(w.w)+'</b><span>'+esc(w.mean)+'</span></div>'+(w.p === me ? '<button data-delword="'+w.id+'" aria-label="지우기">✕</button>' : '')+'</div>'; }).join('')+'</div>';
+    + '<div class="addw">'+field('word', '', '단어')+field('wordm', '', '뜻')+'<button class="btn2" id="word-save" aria-label="단어 올리기">+</button></div><button class="tiny" id="ai-copy">AI에게 보낼 말 복사</button><div class="wl">'+words.map(function(w){ return '<div class="w1">'+av(person(w.p))+'<div><b>'+esc(w.w)+'</b><span>'+esc(w.mean)+'</span></div>'+(w.p === me ? '<button data-delword="'+w.id+'" aria-label="지우기">✕</button>' : '')+'</div>'; }).join('')+'</div>';
   $('sheet-p').innerHTML = h;
 }
 /* AI(챗GPT 등)가 만들어 준 링크로 단어 넣기: ?me=Jamie&w=fast_asleep:깊이_잠든,gaunt:몹시_야윈
