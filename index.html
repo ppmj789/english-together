@@ -173,7 +173,7 @@ button.tile:active{background:#e6e6e4}
 textarea,input.in{display:block;width:100%;font:inherit;font-size:16px;line-height:1.5;color:inherit;border:1px solid #9a9a98;border-radius:0;background:#fff;padding:11px 12px;resize:vertical;-webkit-appearance:none;appearance:none}
 textarea.main{font-size:19px;min-height:170px;padding:16px;border-radius:4px;margin-bottom:12px}
 .cov{display:flex;align-items:center;gap:14px;margin-bottom:18px}
-.cov svg{width:66px;height:88px;flex:none}
+.cov img{width:66px;height:88px;flex:none;border-radius:4px}
 .cov div{flex:1;min-width:0;font-size:20px;font-weight:700;letter-spacing:-.025em;line-height:1.25}
 .cov small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:#555;margin-bottom:3px}
 .cov a{display:inline-block;padding:8px 0;font-size:13px;font-weight:500;letter-spacing:0;color:#555}
@@ -227,7 +227,7 @@ textarea,input.in,textarea.main{border-radius:14px}
 #week .tile p{font-size:13px;line-height:1.35}
 .chs{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
 .mon{display:flex;align-items:center;gap:14px}
-.mon .cvr{flex:none;border-radius:6px;overflow:hidden;line-height:0}.mon .cvr svg{width:51px;height:68px}
+.mon .cvr{flex:none;border-radius:6px;overflow:hidden;line-height:0}.mon .cvr img{width:51px;height:68px}
 .mon .dth{flex:1;margin:0!important}
 .chl{font-size:13px;color:#555;margin:10px 0 6px}
 .pals{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:#555}.pals span{display:flex;align-items:center;gap:4px}.pals b{font-weight:600;color:var(--ink)}
@@ -1046,7 +1046,7 @@ function saveIdea(){
 }
 
 /* ── 원서 읽기 ── */
-var COVER = '<svg viewBox="0 0 84 112" aria-hidden="true"><rect width="84" height="112" fill="#f3c944"/><path d="M0 112L36 62h12l36 50z" fill="#e58a1f"/><path d="M14 92h56M22 81h40M29 72h26" stroke="#f3c944" stroke-width="2"/><path d="M0 62h84v4H0z" fill="#1f6b4a"/><path d="M24 62V40l5-9 5 9v22zM36 62V28l6-12 6 12v34zM50 62V42l5-9 5 9v20z" fill="#2e9a69"/><circle cx="68" cy="16" r="7" fill="#fff6d6"/></svg>';
+var COVER = '<img src="assets/book/oz.jpg" alt="">';
 function renderBookSheet(){
   var o = S.sheet, pt = o.part, me = S.me.phone4, last = BOOK.ch.length / BOOK.part, now = pt === bookPart();
   var words = LOG.all('word').filter(function(w){ return w.part === pt; });
