@@ -858,26 +858,12 @@ var PROMPTS = [
       expr:"can't wait to ~", mean:'빨리 ~하고 싶다', ex:"I can't wait to see you guys.", re:/\bcan(['’]?t|not) wait\b/i, up:['excited','pumped','잔뜩 신난']}}
 ];
 function weekIdx(ws){ return Math.round((parse(ws) - parse(PROMPT0)) / 6048e5); }
-/* 2027-01-04 주부터: 한 주에 숏폼 하나, 거기 나오는 표현 하나를 일기 두 번에 모두 씀. 정해 둔 것이 없는 주에 차례로 나옴.
-   yt = 영상 주소(shorts 주소면 세로로 보임), a·b = 첫 번째·두 번째 질문 */
-var WEEKLY = [
-  {expr:'call it a day', mean:'오늘은 여기까지 하고 끝내다', yt:'https://youtu.be/jLQ9rMNMBZg', ex:"I'm so tired. Let's call it a day.",
-   a:{q:'When did you call it a day today?', ko:'오늘은 몇 시에 일을 끝냈어요?'}, b:{q:'What do you do after you call it a day?', ko:'하루를 마무리하고 나면 뭐 해요?'}},
-  {expr:'hit the spot', mean:'(음식이) 딱 먹고 싶던 그 맛이다', yt:'https://youtu.be/AZXERmRNKAQ', ex:'That hot soup really hit the spot.',
-   a:{q:'What food hit the spot recently?', ko:'최근에 먹은 것 중 딱 좋았던 건 뭐예요?'}, b:{q:'What hits the spot on a rainy day?', ko:'비 오는 날엔 뭐가 딱이에요?'}},
-  {expr:'a no-brainer', mean:'고민할 필요도 없는 쉬운 결정', yt:'https://youtu.be/b_ka3-253h0', ex:'Pizza or salad? It was a no-brainer.',
-   a:{q:'What choice was a no-brainer for you this week?', ko:'이번 주에 고민도 안 하고 고른 건 뭐예요?'}, b:{q:'Beach or mountain? Is it a no-brainer?', ko:'바다와 산, 고민할 것도 없어요?'}},
-  {expr:'food coma', mean:'배불리 먹고 나서 쏟아지는 졸음', yt:'https://youtu.be/GoEPSRdrvQ4', ex:"I'm in a food coma after that lunch.",
-   a:{q:'When were you last in a food coma?', ko:'마지막으로 먹고 나서 졸렸던 건 언제예요?'}, b:{q:'What food always puts you in a food coma?', ko:'먹기만 하면 졸린 음식은 뭐예요?'}},
-  {expr:'go with the flow', mean:'흘러가는 대로 맡기다', yt:'https://youtu.be/aU3cQBuLx0Q', ex:"I don't have a plan. I'll just go with the flow.", match:['went with the flow', 'goes with the flow', 'gone with the flow'],
-   a:{q:'Do you plan your weekend or go with the flow?', ko:'주말엔 계획을 세워요, 아니면 흘러가는 대로 보내요?'}, b:{q:'When did you just go with the flow?', ko:'그냥 흘러가는 대로 맡겼던 적은 언제예요?'}},
-  {expr:'burned out', mean:'지쳐서 기운이 다 빠진', yt:'https://youtu.be/tY_aZGzpb0Y', ex:"I'm burned out. I need a break.", match:['burnt out', 'burn out'],
-   a:{q:'When do you feel burned out?', ko:'언제 완전히 지쳤다고 느껴요?'}, b:{q:'What helps when you are burned out?', ko:'지쳤을 때 뭐가 도움이 돼요?'}}
-];
+/* 2027-01-04 주부터: 한 주에 숏폼 하나, 거기 나오는 표현 하나를 일기 두 번에 모두 씀. 영상과 표현은 피클이 넣고(mission), 아직 없으면 표현 없이 자유롭게 씀 */
+var FREE = {expr:'', a:{q:'What happened this week?', ko:'이번 주에 무슨 일이 있었어요?'}, b:{q:'What are you looking forward to?', ko:'요즘 기대하고 있는 일은 뭐예요?'}};
 function prompts(ws){
   var n = PROMPTS.length;
   if(ws <= PROMPT0) return PROMPTS[((weekIdx(ws) % n) + n) % n];
-  var s = (ideaPlan(ws)[ws] || [])[0], w = mission(ws) || (s ? {expr:s.text, by:s.p, a:{q:'What happened this week?', ko:'이 표현으로 이번 주 이야기를 써요'}, b:{q:'Use it again in a new story.', ko:'이번에는 다른 이야기에 써 봐요'}} : WEEKLY[(weekIdx(ws) - 1) % WEEKLY.length]);
+  var s = (ideaPlan(ws)[ws] || [])[0], w = mission(ws) || (s ? {expr:s.text, by:s.p, a:{q:'What happened this week?', ko:'이 표현으로 이번 주 이야기를 써요'}, b:{q:'Use it again in a new story.', ko:'이번에는 다른 이야기에 써 봐요'}} : FREE);
   return {a:weekPrompt(w, 'a'), b:weekPrompt(w, 'b')};
 }
 /* 미리 정해 둔 한 주(피클이 넣음, 방법은 agent-guide.txt): eng_log 의 idea 중 week(월요일)가 있는 것 */
@@ -1016,7 +1002,7 @@ function renderDiarySheet(){
   var h = sheetHead(now ? '교환일기' : weekRange(ws), now ? '<button class="btn2" data-go="hist">지난 일기</button>' : '');
   if(now || ws > PROMPT0) h += '<div class="nums">'+['a', 'b'].map(function(s, i){ return '<button data-slot="'+s+'"'+(o.slot === s ? ' class="on"' : '')+' aria-label="'+(i ? '두 번째' : '첫 번째')+' 일기">'+(i + 1)+(diaryOf(ws, s, me) ? '<span class="ck">'+CHECK_SVG+'</span>' : '')+'</button>'; }).join('')+'</div>';
   var top = h; h = recTag(q.by)+'<div class="q">'+esc(q.q)+'</div><div class="qko">'+esc(q.ko)+'</div>';
-  h += '<div class="expr">'+(write ? '미션 표현 <i id="mok">✓</i>' : '')+'<b>'+esc(q.expr)+'</b>'+esc(q.mean)
+  if(q.expr) h += '<div class="expr">'+(write ? '미션 표현 <i id="mok">✓</i>' : '')+'<b>'+esc(q.expr)+'</b>'+esc(q.mean)
     + (q.ex && (o.hint || !now) ? '<div class="ex">'+esc(q.ex)+(q.up ? '<br>'+esc(q.up[0])+' → <strong>'+esc(q.up[1])+'</strong> '+esc(q.up[2]) : '')+'</div>' : '')
     + (now && q.ex ? '<div><button class="more" id="hint">'+(o.hint ? '접기' : '힌트')+'</button></div>' : '')+'</div>';
   if(write) h += field('en|'+ws+'|'+o.slot, d && d.en, '영어 1~3문장', 5).replace('<textarea', '<textarea class="main" aria-label="영어 일기"')+'<button class="btn" id="diary-save">'+(d ? '저장' : '올리기')+'</button>';
@@ -1042,7 +1028,7 @@ function renderHistSheet(){
   l.sort(function(x, y){ x = x.split('|'); y = y.split('|'); return x[0] !== y[0] ? (x[0] < y[0] ? 1 : -1) : x[1] < y[1] ? -1 : 1; });
   $('sheet-p').innerHTML = sheetHead('지난 일기')+'<div class="tiles">'+l.map(function(k){
     var a = k.split('|'), q = prompts(a[0])[a[1]];
-    return '<button class="tile" data-hist="'+k+'"><span><b>'+esc(q.expr)+'</b><p style="margin-top:6px">'+esc(q.mean)+'</p></span><p>'+weekRange(a[0])+'</p></button>';
+    return '<button class="tile" data-hist="'+k+'"><span><b>'+esc(q.expr || '자유 주제')+'</b><p style="margin-top:6px">'+esc(q.mean)+'</p></span><p>'+weekRange(a[0])+'</p></button>';
   }).join('')+'</div>';
 }
 
@@ -1244,8 +1230,9 @@ function sampleSeed(){
     {id:'t1', ws:pw, p:'0001', day:addDays(pw, 1), topic:'늦은 이유 설명하기'}, {id:'t2', ws:pw, p:'0002', day:addDays(pw, 3), topic:'카페에서 주문 바꾸기'},
     {id:'t3', ws:pw, p:'0003', day:addDays(pw, 4), topic:'호텔 체크인하기'}, {id:'t4', ws:pw, p:'0004', day:addDays(pw, 5), topic:'옷 가게에서 교환하기'},
     {id:'t5', ws:ws, p:'0001', day:ws, topic:'엘리베이터에서 동료와 가벼운 수다'}, {id:'t6', ws:ws, p:'0004', day:ws, topic:'친구 생일 선물 같이 고르기'}], idk);
-  merge('idea', [
-    {id:'i1', p:'0004', day:ws, at:1, text:'no big deal'}, {id:'i2', p:'0002', day:ws, at:2, text:'call it a day'}, {id:'i3', p:'0001', day:ws, at:3, text:'guilty pleasure'}], idk);
+  merge('idea', (ws > PROMPT0 ? [{id:'mission-'+ws, p:'0003', week:ws, yt:'https://youtu.be/jLQ9rMNMBZg', expr:'call it a day', mean:'오늘은 여기까지 하고 끝내다', ex:"I'm so tired. Let's call it a day.",
+    a:{q:'When did you call it a day today?', ko:'오늘은 몇 시에 일을 끝냈어요?'}, b:{q:'What do you do after you call it a day?', ko:'하루를 마무리하고 나면 뭐 해요?'}}] : []).concat([
+    {id:'i1', p:'0004', day:ws, at:1, text:'no big deal'}, {id:'i2', p:'0002', day:ws, at:2, text:'call it a day'}, {id:'i3', p:'0001', day:ws, at:3, text:'guilty pleasure'}]), idk);
   merge('word', [
     {id:'w1', part:1, p:'0002', w:'fast asleep', mean:'깊이 잠든'}, {id:'w2', part:1, p:'0001', w:'in spite of', mean:'~에도 불구하고'}, {id:'w3', part:1, p:'0004', w:'gaunt', mean:'몹시 야윈'},
     {id:'w4', part:1, p:'0001', w:'a little way off', mean:'조금 떨어진 곳에'}, {id:'w5', part:1, p:'0002', w:'sorceress', mean:'여자 마법사'}], idk);
