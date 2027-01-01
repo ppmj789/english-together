@@ -1054,7 +1054,7 @@ function renderBookSheet(){
   h += '<div class="cov">'+COVER+'<div><small>'+bookMonth(pt)+'</small>'+((pt - 1) * BOOK.part + 1)+'장 ~ '+(pt * BOOK.part)+'장<br><a href="'+BOOK.url+'" target="_blank" rel="noopener">책 받기 ↗</a></div>'
     + '<button class="btn2" data-part="'+(pt - 1)+'" aria-label="앞 달"'+(pt < 2 ? ' disabled' : '')+'>‹</button><button class="btn2" data-part="'+(pt + 1)+'" aria-label="다음 달"'+(pt >= last ? ' disabled' : '')+'>›</button></div>';
   h += '<div class="h">공부한 단어, 같이 공유해요</div>'
-    + '<button class="btn2 wide" id="word-paste">복사한 단어 넣기</button><div class="addw">'+field('word', '', '단어')+field('wordm', '', '뜻')+'<button class="btn2" id="word-save" aria-label="단어 올리기">+</button></div><div class="wl">'+words.map(function(w){ return '<div class="w1">'+av(person(w.p))+'<div><b>'+esc(w.w)+'</b><span>'+esc(w.mean)+'</span></div>'+(w.p === me ? '<button data-delword="'+w.id+'" aria-label="지우기">✕</button>' : '')+'</div>'; }).join('')+'</div><button class="tiny" id="ai-copy">AI로 추가하기 · AI에게 보낼 말 복사</button>';
+    + '<button class="btn2 wide" id="ai-copy">AI에게 보낼 말 복사</button><div class="addw">'+field('word', '', '단어')+field('wordm', '', '뜻')+'<button class="btn2" id="word-save" aria-label="단어 올리기">+</button></div><div class="wl">'+words.map(function(w){ return '<div class="w1">'+av(person(w.p))+'<div><b>'+esc(w.w)+'</b><span>'+esc(w.mean)+'</span></div>'+(w.p === me ? '<button data-delword="'+w.id+'" aria-label="지우기">✕</button>' : '')+'</div>'; }).join('')+'</div>';
   $('sheet-p').innerHTML = h;
 }
 /* AI(챗GPT 등)가 만들어 준 링크로 단어 넣기: ?me=Jamie&w=fast_asleep:깊이_잠든,gaunt:몹시_야윈
@@ -1097,20 +1097,6 @@ async function saveAdd(){
   if(S.sheet !== o) return;
   if(ok){ l.forEach(function(x){ dset('addm-'+x.w, null); }); openSheet({mode:'book', part:o.part}); renderWeek(); } else render();
 }
-/* 책 앱에서 복사한 단어를 버튼 하나로. 휴대폰이 막으면 단어 칸에 직접 붙여 넣으면 됨(아래 paste 에서 똑같이 다듬음) */
-function pasteWord(){
-  var bad = function(){ toast('아래 단어 칸에 직접 붙여 넣어 주세요'); };
-  if(!navigator.clipboard || !navigator.clipboard.readText) return bad();
-  navigator.clipboard.readText().then(function(t){
-    var l = sharedWord(t); if(!l.length){ toast('책에서 단어를 먼저 복사해 주세요'); return; }
-    if(S.sheet && S.sheet.mode === 'book') openSheet({mode:'add', part:S.sheet.part, words:l, back:S.sheet});
-  }, bad);
-}
-document.addEventListener('paste', function(e){
-  if(e.target.id !== 'f-word' || !e.clipboardData) return;
-  var l = sharedWord(e.clipboardData.getData('text')); if(!l.length) return;
-  e.preventDefault(); e.target.value = l[0].w; dset('word', l[0].w);
-});
 function copyAi(){
   var t = aiText(S.me.name), bad = function(){ window.prompt('이 글을 복사해 AI에게 보내 주세요', t); };
   if(!navigator.clipboard) return bad();
@@ -1146,7 +1132,6 @@ function weekClick(t){
     case 'idea-save': saveIdea(); return true;
     case 'word-save': saveWord(); return true;
     case 'add-save': saveAdd(); return true;
-    case 'word-paste': pasteWord(); return true;
     case 'ai-copy': copyAi(); return true;
 
     case 'sample-reset': sampleReset(); return true;
